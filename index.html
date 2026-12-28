@@ -1,0 +1,3494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HARSH AI — v11.0 J.A.R.V.I.S. HUD</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#040812">
+<style>
+:root {
+  --bg: #040812;
+  --bg-grad: radial-gradient(circle at 50% 0%, #0b2239 0%, #040812 65%);
+  --card: rgba(7, 16, 30, 0.9);
+  --text: #e2f7ff;
+  --muted: #6ea4bf;
+  --accent: #00f0ff;
+  --accent-2: #0077ff;
+  --accent-glow: rgba(0, 240, 255, 0.35);
+  --accent-text: #02101a;
+  --bot: rgba(10, 24, 44, 0.85);
+  --bot-border: rgba(0, 240, 255, 0.28);
+  --border: rgba(0, 240, 255, 0.22);
+  --chip-bg: rgba(8, 22, 40, 0.9);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --danger: #ff4757;
+  --danger-bg: rgba(255, 71, 87, 0.14);
+  --success: #00ff9d;
+  --gold: #fbbf24;
+  --gold-bg: rgba(251, 191, 36, 0.14);
+}
+
+/* v11.0 Accent Color Themes (Dark Mode) */
+:root[data-accent="emerald"] {
+  --bg-grad: radial-gradient(circle at 50% 0%, #072b22 0%, #040812 65%);
+  --accent: #00ff9d;
+  --accent-2: #059669;
+  --accent-glow: rgba(0, 255, 157, 0.32);
+  --bot-border: rgba(0, 255, 157, 0.28);
+  --border: rgba(0, 255, 157, 0.22);
+}
+
+:root[data-accent="gold"] {
+  --bg-grad: radial-gradient(circle at 50% 0%, #2d1f05 0%, #040812 65%);
+  --accent: #fbbf24;
+  --accent-2: #d97706;
+  --accent-glow: rgba(251, 191, 36, 0.32);
+  --bot-border: rgba(251, 191, 36, 0.28);
+  --border: rgba(251, 191, 36, 0.22);
+}
+
+:root[data-accent="violet"] {
+  --bg-grad: radial-gradient(circle at 50% 0%, #220b3b 0%, #040812 65%);
+  --accent: #c084fc;
+  --accent-2: #7c3aed;
+  --accent-glow: rgba(192, 132, 252, 0.35);
+  --bot-border: rgba(192, 132, 252, 0.3);
+  --border: rgba(192, 132, 252, 0.24);
+}
+
+:root[data-theme="light"] {
+  --bg: #eef6fa;
+  --bg-grad: radial-gradient(circle at top right, #d6f1ff 0%, #eef6fa 60%);
+  --card: rgba(255, 255, 255, 0.94);
+  --text: #0a1929;
+  --muted: #4b6a82;
+  --accent: #0284c7;
+  --accent-2: #2563eb;
+  --accent-glow: rgba(2, 132, 199, 0.25);
+  --accent-text: #ffffff;
+  --bot: #ffffff;
+  --bot-border: #bae6fd;
+  --border: #cbd5e1;
+  --chip-bg: #ffffff;
+  --shadow: 0 6px 20px rgba(10, 25, 41, 0.08);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+}
+
+/* Red Alert always overrides active accent & theme */
+:root[data-mode="alert"] {
+  --bg: #140406;
+  --bg-grad: radial-gradient(circle at 50% 0%, #3d0910 0%, #140406 65%);
+  --card: rgba(30, 6, 10, 0.92);
+  --text: #ffe5e5;
+  --muted: #d47b7b;
+  --accent: #ff3b3b;
+  --accent-2: #ff7b00;
+  --accent-glow: rgba(255, 59, 59, 0.45);
+  --bot: rgba(42, 10, 14, 0.88);
+  --bot-border: rgba(255, 59, 59, 0.4);
+  --border: rgba(255, 59, 59, 0.35);
+  --chip-bg: rgba(38, 8, 12, 0.9);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+  background-image: var(--bg-grad);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+
+/* Subtle HUD Toast */
+.hud-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  background: rgba(4, 12, 24, 0.94);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 18px var(--accent-glow);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+.hud-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Live HUD Telemetry Bar */
+.hud-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 12px;
+  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+.hud-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+  animation: blink 1.6s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Arc Reactor Core */
+.reactor {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 14px var(--accent-glow), inset 0 0 10px var(--accent-glow);
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.reactor::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent);
+  animation: spin 9s linear infinite;
+}
+
+.reactor.thinking::before {
+  animation: spin 1.2s linear infinite;
+}
+
+.reactor-core {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.brand-text { min-width: 0; }
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.badge {
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+.brand-text small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.icon-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.clear-pill-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.clear-pill-btn:hover {
+  background: var(--danger);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 71, 87, 0.45);
+}
+
+#installBtn {
+  display: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  border: none;
+}
+
+.dl-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0, 240, 255, 0.12);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.dl-btn:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Collapsible Control Deck */
+.control-deck {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.38);
+  border-bottom: 1px solid var(--border);
+  animation: popIn 0.2s ease-out;
+}
+
+.control-deck.open { display: grid; }
+
+.ctrl-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.ctrl-btn.danger {
+  border-color: rgba(255, 71, 87, 0.5);
+  color: var(--danger);
+}
+
+.ctrl-btn.danger:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+/* Context Banner */
+.context-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 14px;
+  font-size: 0.74rem;
+  color: var(--accent);
+  background: rgba(0, 240, 255, 0.08);
+  border-bottom: 1px solid var(--border);
+}
+.context-bar.show { display: flex; }
+.context-bar button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+.context-bar button:hover { color: var(--danger); }
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+
+.msg-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+  animation: popIn 0.22s ease-out;
+}
+
+.msg-wrap.bot { align-self: flex-start; }
+.msg-wrap.me { align-self: flex-end; }
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.msg {
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.52;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 0.94rem;
+  box-shadow: var(--shadow);
+}
+
+.msg-wrap.bot .msg {
+  background: var(--bot);
+  border: 1px solid var(--bot-border);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-wrap.me .msg {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  font-weight: 500;
+  border-bottom-right-radius: 4px;
+}
+
+/* Best Friends Squad Card inside Chat */
+.squad-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.squad-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+:root[data-theme="light"] .squad-pill {
+  background: #f0f9ff;
+}
+
+.squad-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.squad-pill.star {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.2);
+}
+
+.wiki-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+
+.wiki-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.action-pill:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+.msg-wrap.me .msg-meta { justify-content: flex-end; }
+
+.copy-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 0;
+}
+
+.copy-btn:hover { color: var(--accent); }
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--bot);
+  border: 1px solid var(--bot-border);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.typing .dots { display: inline-flex; gap: 4px; }
+.typing .dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: bounce 1.2s infinite ease-in-out;
+}
+.typing .dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing .dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 14px 10px;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar { display: none; }
+
+.chips button {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.bar input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.96rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+#micBtn.listening {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+}
+
+#send {
+  padding: 0 16px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#send:hover { box-shadow: 0 0 14px var(--accent-glow); transform: translateY(-1px); }
+#send:active { transform: scale(0.97); }
+
+/* STANDBY / CLAP-TO-WAKE OVERLAY */
+.standby-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #06182c 0%, #02050b 75%);
+  z-index: 999;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 24px;
+  animation: fadeIn 0.25s ease;
+}
+
+.standby-overlay.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.big-reactor {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 36px var(--accent-glow), inset 0 0 28px var(--accent-glow);
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
+}
+
+.big-reactor::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 3px dashed var(--accent);
+  animation: spin 12s linear infinite;
+}
+
+.big-reactor::after {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 240, 255, 0.5);
+  animation: spin 6s linear infinite reverse;
+}
+
+.big-reactor.clap-hit {
+  transform: scale(1.18);
+  box-shadow: 0 0 70px var(--accent), inset 0 0 42px var(--accent);
+}
+
+.big-core {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 26px var(--accent);
+}
+
+.standby-title {
+  font-size: 1.2rem;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0;
+}
+
+.standby-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 340px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.standby-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-pill.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.meter-wrap {
+  width: 240px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  transition: width 0.05s linear;
+}
+
+.sens-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.sens-row input[type="range"] {
+  accent-color: var(--accent);
+  width: 130px;
+}
+
+.standby-wake-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+.standby-wake-btn:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* MASTER CONTROL PANEL OVERLAY */
+.master-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 16, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 1200;
+  display: none;
+  flex-direction: column;
+  color: var(--text);
+  animation: fadeIn 0.25s ease;
+}
+.master-overlay.open { display: flex; }
+
+.master-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0, 240, 255, 0.08);
+  border-bottom: 1px solid var(--accent);
+}
+.master-header h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.master-close {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+.master-close:hover { background: var(--danger); color: #fff; }
+
+.master-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.4);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.master-tab {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.master-tab.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.master-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+.tab-pane { display: none; flex-direction: column; gap: 14px; }
+.tab-pane.active { display: flex; }
+
+.panel-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.panel-card h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.panel-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.device-card {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.device-card.on {
+  border-color: var(--success);
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.2);
+}
+.device-card.starred {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+}
+.device-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  gap: 6px;
+}
+.device-status {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.device-card.on .device-status { color: var(--success); }
+.device-card.starred .device-status { color: var(--gold); }
+
+.toggle-btn {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.device-card.on .toggle-btn {
+  background: var(--success);
+  color: #02101a;
+  border-color: var(--success);
+}
+.friend-actions-row {
+  display: flex;
+  gap: 6px;
+}
+.friend-actions-row button {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+}
+.friend-actions-row button.star-active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-bg);
+}
+
+/* Accent Color Swatches */
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.swatch-btn.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form-row input {
+  flex: 1;
+  min-width: 140px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.84rem;
+}
+.btn-primary {
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.code-viewer {
+  width: 100%;
+  height: 52vh;
+  background: #02060d;
+  color: #7dd3fc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+/* VISION & VIDEO STUDIO OVERLAY */
+.vision-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 16, 0.97);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 1150;
+  display: none;
+  flex-direction: column;
+  color: var(--text);
+  animation: fadeIn 0.22s ease;
+}
+.vision-overlay.open { display: flex; }
+
+.vision-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cam-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 46vh;
+  background: #02060d;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 22px var(--accent-glow);
+}
+
+.cam-stage video, .cam-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cam-stage video { opacity: 0; pointer-events: none; }
+
+.cam-hud-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-family: ui-monospace, monospace;
+  z-index: 5;
+}
+
+.rec-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 71, 87, 0.9);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  z-index: 5;
+  animation: blink 1s infinite;
+}
+.rec-badge.active { display: inline-flex; }
+
+.gesture-zones {
+  position: absolute;
+  inset: 0;
+  display: none;
+  grid-template-columns: 1fr 1fr 1fr;
+  pointer-events: none;
+  z-index: 4;
+}
+.gesture-zones.show { display: grid; }
+.g-zone {
+  border: 1px dashed rgba(0, 240, 255, 0.35);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(0, 240, 255, 0.85);
+  text-shadow: 0 1px 4px #000;
+  transition: background 0.15s ease;
+}
+.g-zone.hit {
+  background: rgba(0, 255, 157, 0.28);
+  color: #fff;
+}
+
+.vision-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vision-controls button, .vision-controls select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vision-controls button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.vision-controls button.rec-btn {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+.vision-controls button.rec-btn.recording {
+  background: var(--danger);
+  color: #fff;
+}
+</style>
+</head>
+<body>
+
+<div class="hud-toast" id="hudToast"></div>
+
+<!-- VISION & VIDEO STUDIO OVERLAY -->
+<div class="vision-overlay" id="visionOverlay">
+  <div class="master-header">
+    <h2>🎥 VISION · HAND CONTROL · VIDEO STUDIO</h2>
+    <button class="master-close" id="closeVisionBtn">✖ CLOSE</button>
+  </div>
+  <div class="vision-body">
+    <div class="cam-stage">
+      <video id="camVideo" autoplay="" playsinline="" muted=""></video>
+      <canvas id="camCanvas"></canvas>
+      <div class="cam-hud-badge" id="visionHudStatus">📷 CAMERA STANDBY</div>
+      <div class="rec-badge" id="recBadge">● REC <span id="recTimer">00:00</span></div>
+      <div class="gesture-zones" id="gestureZones">
+        <div class="g-zone" id="gzLeft">🖐️ LEFT: Theme</div>
+        <div class="g-zone" id="gzCenter">🖐️ CENTER: Snapshot</div>
+        <div class="g-zone" id="gzRight">🖐️ RIGHT: Red Alert</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>📷 Camera &amp; 🖐️ Hand Gesture Control</h3>
+      <div class="vision-controls">
+        <button class="btn-primary" id="startCamBtn">📷 Start Camera</button>
+        <button id="flipCamBtn">🔄 Flip Front/Back</button>
+        <button id="handCtrlBtn">🖐️ Hand Control: OFF</button>
+        <button id="snapBtn">📸 Take Photo</button>
+        <select id="camFilterSel" title="HUD Filter">
+          <option value="none">🎨 Filter: Normal</option>
+          <option value="cyber">⚡ J.A.R.V.I.S. Cyber</option>
+          <option value="night">🟢 Night Vision</option>
+          <option value="bw">🎞️ Cinema B&amp;W</option>
+        </select>
+      </div>
+      <div class="sens-row" style="margin-top:4px;">
+        <span>Hand Sensitivity:</span>
+        <input type="range" id="handSensSlider" min="1" max="10" value="6">
+        <span id="handSensVal">6</span>
+      </div>
+      <p class="panel-note" id="handStatusText">Turn on <b>Hand Control</b> and wave your hand in Left, Center, or Right zones to control HARSH AI hands-free!</p>
+    </div>
+
+    <div class="panel-card">
+      <h3>🎬 Video Creator (Record with HUD &amp; Caption)</h3>
+      <div class="form-row">
+        <input id="videoCaptionInput" type="text" placeholder="Optional HUD Caption on video (e.g. HARSH AI v11.0)">
+      </div>
+      <div class="vision-controls">
+        <button class="rec-btn" id="recVideoBtn">⏺️ Start Recording Video</button>
+        <a id="downloadVideoLink" class="btn-primary" style="display:none;text-decoration:none;align-items:center;" download="HARSH_AI_Video.webm">⬇️ Download Video</a>
+      </div>
+      <video id="videoPreview" controls="" playsinline="" style="display:none;width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border);margin-top:6px;"></video>
+    </div>
+  </div>
+</div>
+
+<!-- MASTER CONTROL PANEL OVERLAY (UNLOCKED BY "HELLO SWETHA") -->
+<div class="master-overlay" id="masterPanelOverlay">
+  <div class="master-header">
+    <h2>🔓 MASTER CONTROL PANEL · v11.0</h2>
+    <button class="master-close" id="closeMasterBtn">✖ LOCK</button>
+  </div>
+  <div class="master-tabs">
+    <button class="master-tab active" data-tab="devicesPane">📡 Nearby Devices (IoT / BT)</button>
+    <button class="master-tab" data-tab="friendsPane">👥 Best Friends Squad</button>
+    <button class="master-tab" data-tab="settingsPane">⚙️ Full Settings</button>
+    <button class="master-tab" data-tab="codePane">💻 Full Source Code</button>
+  </div>
+  <div class="master-body">
+    <!-- TAB 1: ELECTRONIC DEVICE CONTROLLER -->
+    <div class="tab-pane active" id="devicesPane">
+      <div class="panel-card">
+        <h3>🔵 Nearby Bluetooth Device Scanner (Web Bluetooth)</h3>
+        <p class="panel-note">Scan and connect to real nearby Bluetooth electronics (Smart Bulbs, BLE Gadgets, ESP32/Arduino, Speakers) directly from Chrome.</p>
+        <div class="form-row">
+          <button class="btn-primary" id="btScanBtn">🔍 Scan Nearby Bluetooth Devices</button>
+        </div>
+        <div id="btStatus" class="panel-note">Status: Ready to scan.</div>
+      </div>
+
+      <div class="panel-card">
+        <h3>⚡ Smart Home / Wi-Fi / ESP32 Switchboard</h3>
+        <p class="panel-note">Tap any device to toggle ON/OFF. Add a real ESP32 local IP (e.g. <code>http://192.168.1.50/light</code>) or Smart Home Webhook URL to control physical electronics!</p>
+        <div class="device-grid" id="deviceGrid"></div>
+        <div class="form-row" style="margin-top:6px;">
+          <input id="newDevName" type="text" placeholder="Device Name (e.g. Room Fan)">
+          <input id="newDevUrl" type="text" placeholder="Optional ESP32 / Webhook URL">
+          <button class="btn-primary" id="addDevBtn">➕ Add Device</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BEST FRIENDS SQUAD MANAGER (NEW IN v11.0) -->
+    <div class="tab-pane" id="friendsPane">
+      <div class="panel-card">
+        <h3>👥 Harshit's Best Friends Squad</h3>
+        <p class="panel-note">Anyone in this squad gets a VIP Best Friend welcome when entering their name, and instant recognition in English &amp; Tamil when asked about!</p>
+        <div class="device-grid" id="friendsGrid"></div>
+        <div class="form-row" style="margin-top:6px;">
+          <input id="newFriendName" type="text" placeholder="Friend Name (English, e.g. Arun)">
+          <input id="newFriendTamil" type="text" placeholder="Optional Tamil Name (e.g. அருண்)">
+          <button class="btn-primary" id="addFriendBtn">➕ Add Friend</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: FULL SYSTEM SETTINGS -->
+    <div class="tab-pane" id="settingsPane">
+      <div class="panel-card">
+        <h3>🎨 HUD Accent Color Theme (Dark Mode)</h3>
+        <p class="panel-note">Pick your J.A.R.V.I.S. core glow color.</p>
+        <div class="swatch-row" id="accentSwatches">
+          <button class="swatch-btn" data-accent="cyan"><span class="swatch-dot" style="background:#00f0ff"></span>Stark Cyan</button>
+          <button class="swatch-btn" data-accent="emerald"><span class="swatch-dot" style="background:#00ff9d"></span>Emerald Matrix</button>
+          <button class="swatch-btn" data-accent="gold"><span class="swatch-dot" style="background:#fbbf24"></span>Iron Gold</button>
+          <button class="swatch-btn" data-accent="violet"><span class="swatch-dot" style="background:#c084fc"></span>Cosmic Violet</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>🔐 Secret Unlock Password</h3>
+        <p class="panel-note">Say or type this password anytime to open this Master Control Panel (Works in English &amp; Tamil: "Hello Swetha" / "ஹலோ ஸ்வேதா").</p>
+        <div class="form-row">
+          <input id="secretPassInput" type="text" placeholder="Secret password">
+          <button class="btn-primary" id="savePassBtn">💾 Save Password</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>🎛️ Core System Toggles</h3>
+        <div class="form-row">
+          <button class="btn-primary" id="mpThemeBtn">🌓 Toggle Dark / Light</button>
+          <button class="btn-primary" id="mpAlertBtn">🚨 Toggle Red Alert</button>
+          <button class="btn-primary" id="mpTtsBtn">🔊 Toggle Voice Reply</button>
+          <button class="master-close" id="mpResetBtn">⚠️ Factory Reset All Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FULL SOURCE CODE VIEWER -->
+    <div class="tab-pane" id="codePane">
+      <div class="panel-card">
+        <h3>💻 Complete HARSH AI v11.0 Source Code</h3>
+        <p class="panel-note">Inspect, copy, or download a clean, fresh copy of HARSH AI v11.0 (<code>index.html</code>) anytime.</p>
+        <div class="form-row">
+          <button class="btn-primary" id="copyCodeBtn">📋 Copy Full Code</button>
+          <button class="btn-primary" id="downloadCodeBtn">⬇️ Download index.html</button>
+        </div>
+        <textarea class="code-viewer" id="codeViewer" readonly=""></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STANDBY / CLAP & VOICE WAKE OVERLAY -->
+<div class="standby-overlay" id="standbyOverlay">
+  <div class="big-reactor" id="bigReactor" title="Tap to Wake">
+    <div class="big-core"></div>
+  </div>
+  <h2 class="standby-title">HARSH AI · STANDBY</h2>
+
+  <div class="standby-modes">
+    <button class="mode-pill active" id="modeClapBtn">👏 Clap Wake (2 Claps)</button>
+    <button class="mode-pill" id="modeVoiceBtn">🎙️ Voice Wake ("Wake up HARSH AI")</button>
+  </div>
+
+  <p class="standby-sub" id="standbyStatus">
+    Clap twice 👏👏 near the mic to boot up HARSH AI!
+  </p>
+
+  <div class="meter-wrap" id="meterWrap"><div class="meter-fill" id="meterFill"></div></div>
+
+  <div class="sens-row" id="sensRow">
+    <span>Clap Sensitivity:</span>
+    <input type="range" id="sensSlider" min="1" max="10" value="7">
+    <span id="sensVal">7</span>
+  </div>
+
+  <button class="standby-wake-btn" id="manualWakeBtn">⚡ WAKE UP MANUALLY</button>
+</div>
+
+<div class="app">
+  <!-- Live Telemetry HUD Bar -->
+  <div class="hud-bar">
+    <span><i class="dot-live"></i> <b id="hudNet">ONLINE</b></span>
+    <span id="hudMode">MARK XI · ACTIVE</span>
+    <span>⚡ <b id="hudBat">--%</b> · <b id="hudClock">--:--:--</b></span>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="reactor" id="reactor"><div class="reactor-core"></div></div>
+      <div class="brand-text">
+        <h1>HARSH AI <span class="badge">v11.0</span></h1>
+        <small id="statusText">Smart Assistant · by Harshit</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="installBtn" title="Install App">📲</button>
+      <button class="icon-btn dl-btn" id="quickDownloadBtn" title="Download HARSH AI v11.0 (index.html)" aria-label="Download index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+      </button>
+      <button class="icon-btn" id="visionBtn" title="Camera, Hand Control &amp; Video Creator">🎥</button>
+      <button class="icon-btn" id="wakeModeBtn" title="Clap / Voice Standby Mode">👏</button>
+      <button class="icon-btn" id="deckBtn" title="HUD Control Deck">🎛️</button>
+      <button class="icon-btn active" id="ttsBtn" title="Toggle Voice Reply">🔊</button>
+      <button class="clear-pill-btn" id="clearBtn" title="Clear / Delete Chat">🗑️ Clear</button>
+    </div>
+  </header>
+
+  <!-- Interactive Control Deck -->
+  <div class="control-deck" id="controlDeck">
+    <button class="ctrl-btn" data-cmd="best friends">👥 Best Friends</button>
+    <button class="ctrl-btn" id="visionDeckBtn">🎥 Cam / Hand / Video</button>
+    <button class="ctrl-btn" id="standbyDeckBtn">👏 Clap Wake</button>
+    <button class="ctrl-btn" data-cmd="system status">🖥️ Diagnostics</button>
+    <button class="ctrl-btn" id="themeDeckBtn">🌓 Dark/Light</button>
+    <button class="ctrl-btn" id="switchUserBtn">👤 Switch User</button>
+    <button class="ctrl-btn danger" id="alertToggleBtn">🚨 Red Alert</button>
+    <button class="ctrl-btn" id="fsToggleBtn">⛶ Fullscreen</button>
+    <button class="ctrl-btn" data-cmd="focus mode">🎯 Focus 25m</button>
+    <button class="ctrl-btn" data-cmd="open youtube">▶️ YouTube</button>
+    <button class="ctrl-btn" data-cmd="open spotify">🎵 Spotify</button>
+    <button class="ctrl-btn" data-cmd="open github">💻 GitHub</button>
+    <button class="ctrl-btn" id="deckDownloadBtn">⬇️ Download HTML</button>
+    <button class="ctrl-btn" data-cmd="export chat">💾 Export Log</button>
+    <button class="ctrl-btn danger" id="clearDeckBtn">🗑️ Delete Chat</button>
+  </div>
+
+  <!-- Active Conversation Topic Context Bar -->
+  <div class="context-bar" id="contextBar">
+    <span>🧠 Active Topic: <b id="contextTopicLabel">None</b> (Say "more" or ask follow-up)</span>
+    <button id="clearContextBtn" title="Clear Topic">✖</button>
+  </div>
+
+  <div id="chat"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="bar">
+    <button class="icon-btn" id="langBtn" title="Switch Voice Language (English / Tamil)" style="height:44px;width:44px;border-radius:12px;font-size:0.75rem;font-weight:700;">EN</button>
+    <button class="icon-btn" id="micBtn" title="Voice Command" style="height:44px;width:44px;border-radius:12px;">🎙️</button>
+    <input id="input" type="text" placeholder="Enter your name to begin…" autocomplete="off" enterkeyhint="send">
+    <button id="send">SEND</button>
+  </div>
+</div>
+
+<script>
+// Capture clean initial HTML BEFORE runtime DOM mutations so downloads are always fresh!
+const PRISTINE_APP_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+// Register PWA Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = "grid";
+});
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = "none";
+});
+window.addEventListener("appinstalled", () => { installBtn.style.display = "none"; });
+
+(function() {
+  const APP_VERSION = "v11.0";
+  const DEFAULT_FRIENDS = [
+    { name: "Harish", star: true, tamil: "ஹரிஷ்", aliases: ["harish", "haarish", "ஹரிஷ்", "ஹரீஷ்"] },
+    { name: "Varnika", star: false, tamil: "வர்ணிகா", aliases: ["varnika", "varnnika", "வர்ணிகா"] },
+    { name: "Yokith", star: false, tamil: "யோகித்", aliases: ["yokith", "yogith", "யோகித்"] },
+    { name: "Surya", star: false, tamil: "சூர்யா", aliases: ["surya", "suriya", "சூர்யா"] },
+    { name: "Iranful", star: false, tamil: "இரான்ஃபுல்", aliases: ["iranful", "iranphul", "இரான்ஃபுல்", "இரான்புல்"] },
+    { name: "Karthik Raja", star: false, tamil: "கார்த்திக் ராஜா", aliases: ["karthik raja", "karthikraja", "karthik", "கார்த்திக் ராஜா", "கார்த்திக்"] },
+    { name: "Ritika", star: false, tamil: "ரித்திகா", aliases: ["ritika", "rithika", "ரித்திகா", "ரிதிகா"] }
+  ];
+
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("input");
+  const chips = document.getElementById("chips");
+  const sendBtn = document.getElementById("send");
+  const micBtn = document.getElementById("micBtn");
+  const ttsBtn = document.getElementById("ttsBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const clearDeckBtn = document.getElementById("clearDeckBtn");
+  const deckBtn = document.getElementById("deckBtn");
+  const wakeModeBtn = document.getElementById("wakeModeBtn");
+  const standbyDeckBtn = document.getElementById("standbyDeckBtn");
+  const themeDeckBtn = document.getElementById("themeDeckBtn");
+  const switchUserBtn = document.getElementById("switchUserBtn");
+  const controlDeck = document.getElementById("controlDeck");
+  const alertToggleBtn = document.getElementById("alertToggleBtn");
+  const fsToggleBtn = document.getElementById("fsToggleBtn");
+  const statusText = document.getElementById("statusText");
+  const reactor = document.getElementById("reactor");
+  const hudNet = document.getElementById("hudNet");
+  const hudBat = document.getElementById("hudBat");
+  const hudClock = document.getElementById("hudClock");
+  const hudMode = document.getElementById("hudMode");
+  const hudToast = document.getElementById("hudToast");
+  const contextBar = document.getElementById("contextBar");
+  const contextTopicLabel = document.getElementById("contextTopicLabel");
+  const clearContextBtn = document.getElementById("clearContextBtn");
+
+  // Standby UI elements
+  const standbyOverlay = document.getElementById("standbyOverlay");
+  const bigReactor = document.getElementById("bigReactor");
+  const standbyStatus = document.getElementById("standbyStatus");
+  const meterWrap = document.getElementById("meterWrap");
+  const meterFill = document.getElementById("meterFill");
+  const sensRow = document.getElementById("sensRow");
+  const sensSlider = document.getElementById("sensSlider");
+  const sensVal = document.getElementById("sensVal");
+  const modeClapBtn = document.getElementById("modeClapBtn");
+  const modeVoiceBtn = document.getElementById("modeVoiceBtn");
+  const manualWakeBtn = document.getElementById("manualWakeBtn");
+
+  const STORAGE_KEY = "harsh_ai_v6_jarvis"; // Preserves existing v10 data seamlessly
+  let state = loadState();
+  let activeQuiz = null;
+  let toastTimer = null;
+
+  let topicContext = {
+    title: null,
+    summary: "",
+    extraParagraphs: [],
+    extraIndex: 0
+  };
+
+  function cloneDefaults(list) {
+    return list.map(f => ({
+      name: f.name,
+      star: !!f.star,
+      tamil: f.tamil || "",
+      aliases: [...(f.aliases || [])]
+    }));
+  }
+
+  function loadState() {
+    let base = {
+      userName: null,
+      isBoss: false,
+      isBestFriend: false,
+      theme: "dark",
+      accent: "cyan",
+      alertMode: false,
+      tts: true,
+      voiceLang: "en-US",
+      memory: {},
+      notes: [],
+      quizScore: 0,
+      history: [],
+      friends: cloneDefaults(DEFAULT_FRIENDS)
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        base = { ...base, ...saved };
+        if (!Array.isArray(saved.friends) || saved.friends.length === 0) {
+          base.friends = cloneDefaults(DEFAULT_FRIENDS);
+        } else {
+          // Ensure every default friend exists without duplicating user edits
+          const existing = new Set(base.friends.map(f => (f.name || "").toLowerCase().trim()));
+          DEFAULT_FRIENDS.forEach(df => {
+            if (!existing.has(df.name.toLowerCase())) {
+              base.friends.push({
+                name: df.name,
+                star: df.star,
+                tamil: df.tamil,
+                aliases: [...df.aliases]
+              });
+            }
+          });
+        }
+        if (!base.accent) base.accent = "cyan";
+        if (!base.voiceLang) base.voiceLang = "en-US";
+      }
+    } catch (e) {}
+    return base;
+  }
+
+  function saveState() {
+    try {
+      if (state.history.length > 70) state.history = state.history.slice(-70);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function showToast(message) {
+    if (!hudToast) return;
+    hudToast.textContent = message;
+    hudToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => hudToast.classList.remove("show"), 2000);
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function normalizeText(str) {
+    return (str || "").toLowerCase().replace(/[?!.,'’"]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function getFriendAliases(f) {
+    const list = new Set([f.name.toLowerCase().trim()]);
+    if (f.tamil) list.add(f.tamil.toLowerCase().trim());
+    if (Array.isArray(f.aliases)) {
+      f.aliases.forEach(a => { if (a) list.add(a.toLowerCase().trim()); });
+    }
+    return [...list].filter(Boolean);
+  }
+
+  function findMatchedFriend(rawInput) {
+    const norm = normalizeText(rawInput);
+    if (!norm) return null;
+    // Check longer aliases first so "karthik raja" beats "karthik"
+    let best = null;
+    let bestLen = 0;
+    for (const f of state.friends) {
+      for (const alias of getFriendAliases(f)) {
+        const isTamil = /[\u0B80-\u0BFF]/.test(alias);
+        const matched = isTamil
+          ? norm.includes(alias)
+          : new RegExp(`(?:^|\\s)${escapeRegex(alias)}(?:\\s|$)`, "i").test(norm);
+        if (matched && alias.length > bestLen) {
+          best = f;
+          bestLen = alias.length;
+        }
+      }
+    }
+    return best;
+  }
+
+  function isCreatorName(name) {
+    const n = (name || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+    return ["harshit", "harshith", "kharshit", "harshitk", "harsh", "boss"].includes(n);
+  }
+
+  function getHonorific() {
+    if (state.isBoss) return "Boss";
+    return state.userName || "friend";
+  }
+
+  function updateHeaderStatus() {
+    if (state.isBoss) {
+      statusText.textContent = "At your service, Boss · Stark HUD";
+      input.placeholder = "Command me, Boss… (or type 'help')";
+    } else if (state.isBestFriend && state.userName) {
+      statusText.textContent = `VIP Best Friend · ${state.userName} 🤝`;
+      input.placeholder = `Hey ${state.userName}, ask me anything…`;
+    } else if (state.userName) {
+      statusText.textContent = `Welcome, ${state.userName} · HARSH AI`;
+      input.placeholder = `Ask me anything, ${state.userName}…`;
+    } else {
+      statusText.textContent = "Smart Assistant · by Harshit";
+      input.placeholder = "Enter your name to begin…";
+    }
+  }
+
+  function updateContextUI() {
+    if (topicContext.title) {
+      contextTopicLabel.textContent = topicContext.title;
+      contextBar.classList.add("show");
+    } else {
+      contextBar.classList.remove("show");
+    }
+  }
+
+  clearContextBtn.onclick = () => {
+    topicContext = { title: null, summary: "", extraParagraphs: [], extraIndex: 0 };
+    updateContextUI();
+    setDefaultChips();
+  };
+
+  function playSciFiSound(type = "boot") {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+
+      if (type === "clap") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(650, now);
+        osc.frequency.exponentialRampToValueAtTime(1250, now + 0.11);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.35);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+      setTimeout(() => ctx.close().catch(() => {}), 600);
+    } catch (e) {}
+  }
+
+  function updateTelemetry() {
+    hudClock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    hudNet.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+  }
+  setInterval(updateTelemetry, 1000);
+  updateTelemetry();
+
+  if (navigator.getBattery) {
+    navigator.getBattery().then((bat) => {
+      const updateBat = () => {
+        const pct = Math.round(bat.level * 100);
+        hudBat.textContent = pct + "%" + (bat.charging ? "⚡" : "");
+      };
+      updateBat();
+      bat.addEventListener("levelchange", updateBat);
+      bat.addEventListener("chargingchange", updateBat);
+    }).catch(() => {});
+  }
+
+  function applyVisuals() {
+    document.documentElement.setAttribute("data-theme", state.theme || "dark");
+    if (state.accent && state.accent !== "cyan") {
+      document.documentElement.setAttribute("data-accent", state.accent);
+    } else {
+      document.documentElement.removeAttribute("data-accent");
+    }
+    if (state.alertMode) {
+      document.documentElement.setAttribute("data-mode", "alert");
+      hudMode.textContent = "⚠️ RED ALERT ACTIVE";
+    } else {
+      document.documentElement.removeAttribute("data-mode");
+      hudMode.textContent = "MARK XI · ACTIVE";
+    }
+    document.querySelectorAll("#accentSwatches .swatch-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-accent") === (state.accent || "cyan"));
+    });
+    updateHeaderStatus();
+  }
+  applyVisuals();
+
+  deckBtn.onclick = () => {
+    controlDeck.classList.toggle("open");
+    deckBtn.classList.toggle("active", controlDeck.classList.contains("open"));
+  };
+
+  controlDeck.querySelectorAll("[data-cmd]").forEach((btn) => {
+    btn.onclick = () => {
+      controlDeck.classList.remove("open");
+      deckBtn.classList.remove("active");
+      input.value = btn.getAttribute("data-cmd");
+      submit();
+    };
+  });
+
+  alertToggleBtn.onclick = () => {
+    state.alertMode = !state.alertMode;
+    applyVisuals();
+    saveState();
+    renderBot({
+      text: state.alertMode
+        ? `🚨 Red Alert Protocol engaged, ${getHonorific()}! Tactical HUD systems on high alert.`
+        : `✅ Standing down Red Alert. Returning to normal HUD, ${getHonorific()}.`
+    });
+  };
+
+  fsToggleBtn.onclick = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  themeDeckBtn.onclick = () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyVisuals();
+    saveState();
+    showToast(state.theme === "dark" ? "🌙 Dark Mode Active" : "☀️ Light Mode Active");
+  };
+
+  switchUserBtn.onclick = () => {
+    state.userName = null;
+    state.isBoss = false;
+    state.isBestFriend = false;
+    state.history = [];
+    topicContext = { title: null, summary: "", extraParagraphs: [], extraIndex: 0 };
+    updateContextUI();
+    saveState();
+    chat.innerHTML = "";
+    chips.innerHTML = "";
+    updateHeaderStatus();
+    controlDeck.classList.remove("open");
+    deckBtn.classList.remove("active");
+    renderBot({
+      text: `⚡ HARSH AI ${APP_VERSION} Ready!\nFirst, what is your name?`
+    }, false);
+    input.focus();
+  };
+
+  const langBtn = document.getElementById("langBtn");
+  function updateLangBtn() {
+    if (!langBtn) return;
+    langBtn.textContent = state.voiceLang === "ta-IN" ? "தமிழ்" : "EN";
+    langBtn.classList.toggle("active", state.voiceLang === "ta-IN");
+  }
+  updateLangBtn();
+  if (langBtn) {
+    langBtn.onclick = () => {
+      state.voiceLang = state.voiceLang === "ta-IN" ? "en-US" : "ta-IN";
+      updateLangBtn();
+      saveState();
+      if (recognition) recognition.lang = state.voiceLang;
+      renderBot({
+        text: state.voiceLang === "ta-IN"
+          ? "🌐 தமிழ் Voice Mode ஆன் செய்யப்பட்டது! இப்போ மைக் (🎙️) தொட்டு தமிழ்ல பேசலாம்."
+          : "🌐 English Voice Mode active! Tap the mic (🎙️) to speak in English."
+      }, false);
+    };
+  }
+
+  function updateTtsBtn() {
+    ttsBtn.textContent = state.tts ? "🔊" : "🔇";
+    ttsBtn.classList.toggle("active", state.tts);
+  }
+  updateTtsBtn();
+
+  ttsBtn.onclick = () => {
+    state.tts = !state.tts;
+    updateTtsBtn();
+    saveState();
+    if (!state.tts && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    showToast(state.tts ? "🔊 Voice Replies ON" : "🔇 Voice Replies OFF");
+  };
+
+  // Pre-warm voices for Android Chrome
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+
+  function speak(text) {
+    if (!state.tts || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\n+/g, ". ").trim();
+    if (!clean) return;
+    const utter = new SpeechSynthesisUtterance(clean.slice(0, 380));
+    const voices = window.speechSynthesis.getVoices();
+    const hasTamil = /[\u0B80-\u0BFF]/.test(clean);
+    if (hasTamil) {
+      utter.lang = "ta-IN";
+      const taVoice = voices.find(v => /ta-IN|Tamil/i.test(v.name + " " + v.lang));
+      if (taVoice) utter.voice = taVoice;
+      utter.rate = 0.98;
+      utter.pitch = 1.0;
+    } else {
+      utter.lang = "en-GB";
+      const jarvisVoice = voices.find(v => /en-GB|Google UK English Male|Daniel/i.test(v.name + " " + v.lang));
+      if (jarvisVoice) utter.voice = jarvisVoice;
+      utter.rate = 1.02;
+      utter.pitch = 0.95;
+    }
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ==========================================================
+  // CLAP-TO-WAKE + VOICE-WAKE STANDBY SYSTEM
+  // ==========================================================
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let standbyActive = false;
+  let standbyMode = "clap";
+  let audioCtx = null;
+  let micStream = null;
+  let rafId = null;
+  let wakeRec = null;
+  let lastClapTime = 0;
+  let clapCount = 0;
+
+  sensSlider.oninput = () => { sensVal.textContent = sensSlider.value; };
+
+  function stopOnlySensors() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (wakeRec) { try { wakeRec.onend = null; wakeRec.stop(); } catch (e) {} wakeRec = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    meterFill.style.width = "0%";
+  }
+
+  async function startClapSensor() {
+    stopOnlySensors();
+    standbyMode = "clap";
+    modeClapBtn.classList.add("active");
+    modeVoiceBtn.classList.remove("active");
+    meterWrap.style.display = "block";
+    sensRow.style.display = "flex";
+    clapCount = 0;
+    lastClapTime = 0;
+    standbyStatus.innerHTML = '👏 <b>Clap twice</b> near the mic to boot up HARSH AI!<br><small>(Watch the green bar jump when you clap)</small>';
+
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+
+      const source = audioCtx.createMediaStreamSource(micStream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.2;
+      source.connect(analyser);
+
+      const dataArray = new Uint8Array(analyser.fftSize);
+      let avgLevel = 0.02;
+
+      function detectLoop() {
+        if (!standbyActive || standbyMode !== "clap") return;
+        analyser.getByteTimeDomainData(dataArray);
+        let peak = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const v = Math.abs(dataArray[i] - 128) / 128;
+          if (v > peak) peak = v;
+        }
+        meterFill.style.width = Math.min(100, Math.round(peak * 220)) + "%";
+
+        const sens = parseInt(sensSlider.value, 10);
+        const minPeak = 0.48 - (sens * 0.04);
+        const ratioNeed = 2.6 - (sens * 0.1);
+
+        const now = Date.now();
+        if (peak > minPeak && peak > avgLevel * ratioNeed && (now - lastClapTime) > 220) {
+          const gap = now - lastClapTime;
+          lastClapTime = now;
+          bigReactor.classList.add("clap-hit");
+          setTimeout(() => bigReactor.classList.remove("clap-hit"), 200);
+
+          if (clapCount === 1 && gap < 2200) {
+            wakeUpHarshAI("Double Clap 👏👏 detected!");
+            return;
+          } else {
+            clapCount = 1;
+            playSciFiSound("clap");
+            standbyStatus.innerHTML = '👏 <b>Clap 1 / 2 detected!</b> Clap once more to Wake Up!';
+            setTimeout(() => {
+              if (standbyActive && standbyMode === "clap" && (Date.now() - lastClapTime) >= 2200) {
+                clapCount = 0;
+                standbyStatus.innerHTML = '👏 <b>Clap twice</b> near the mic to boot up HARSH AI!<br><small>(Watch the green bar jump when you clap)</small>';
+              }
+            }, 2300);
+          }
+        }
+        avgLevel = avgLevel * 0.93 + peak * 0.07;
+        rafId = requestAnimationFrame(detectLoop);
+      }
+      detectLoop();
+    } catch (e) {
+      standbyStatus.innerHTML = '⚠️ Mic permission blocked or unavailable.<br>Allow Microphone in Chrome, or tap the Reactor to wake!';
+    }
+  }
+
+  function startVoiceWakeSensor() {
+    stopOnlySensors();
+    standbyMode = "voice";
+    modeVoiceBtn.classList.add("active");
+    modeClapBtn.classList.remove("active");
+    meterWrap.style.display = "none";
+    sensRow.style.display = "none";
+
+    if (!SpeechRecognition) {
+      standbyStatus.innerHTML = '⚠️ Voice wake is not supported in this browser. Switch to <b>Clap Wake</b>!';
+      return;
+    }
+
+    standbyStatus.innerHTML = '🎙️ Listening… Say <b>"Wake up HARSH AI"</b> or <b>"Hey Jarvis"</b>!';
+    try {
+      wakeRec = new SpeechRecognition();
+      wakeRec.lang = "en-US";
+      wakeRec.continuous = true;
+      wakeRec.interimResults = true;
+
+      wakeRec.onresult = (e) => {
+        if (!standbyActive || standbyMode !== "voice") return;
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const transcript = e.results[i][0].transcript.toLowerCase().trim();
+          if (
+            transcript.includes("wake up") ||
+            transcript.includes("harsh") ||
+            transcript.includes("jarvis") ||
+            transcript.includes("hello ai")
+          ) {
+            wakeUpHarshAI(`Voice command "${transcript}" confirmed!`);
+            return;
+          }
+        }
+      };
+
+      wakeRec.onend = () => {
+        if (standbyActive && standbyMode === "voice") {
+          setTimeout(() => { try { wakeRec.start(); } catch (e) {} }, 250);
+        }
+      };
+      wakeRec.start();
+    } catch (e) {}
+  }
+
+  function enterStandbyMode() {
+    if (standbyActive) return;
+    standbyActive = true;
+    standbyOverlay.classList.add("active");
+    wakeModeBtn.classList.add("active");
+    startClapSensor();
+  }
+
+  function wakeUpHarshAI(reason = "Manual override") {
+    standbyActive = false;
+    stopOnlySensors();
+    standbyOverlay.classList.remove("active");
+    wakeModeBtn.classList.remove("active");
+    playSciFiSound("boot");
+    renderBot({
+      text: `⚡ Systems online, ${getHonorific()}! (${reason})\nHARSH AI ${APP_VERSION} is awake and ready.`
+    });
+    input.focus();
+  }
+
+  wakeModeBtn.onclick = enterStandbyMode;
+  standbyDeckBtn.onclick = () => {
+    controlDeck.classList.remove("open");
+    deckBtn.classList.remove("active");
+    enterStandbyMode();
+  };
+  modeClapBtn.onclick = startClapSensor;
+  modeVoiceBtn.onclick = startVoiceWakeSensor;
+  manualWakeBtn.onclick = () => wakeUpHarshAI("Manual wake");
+  bigReactor.onclick = () => wakeUpHarshAI("Reactor tapped");
+
+  // Regular Voice Input Mic Button
+  let recognition = null;
+  let isListening = false;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = state.voiceLang || "en-US";
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add("listening");
+      reactor.classList.add("thinking");
+      statusText.textContent = `Listening, ${getHonorific()}…`;
+    };
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove("listening");
+      reactor.classList.remove("thinking");
+      updateHeaderStatus();
+    };
+    recognition.onresult = (e) => {
+      input.value = e.results[0][0].transcript;
+      submit();
+    };
+    recognition.onerror = () => {
+      isListening = false;
+      micBtn.classList.remove("listening");
+      reactor.classList.remove("thinking");
+      updateHeaderStatus();
+    };
+    micBtn.onclick = () => isListening ? recognition.stop() : recognition.start();
+  } else {
+    micBtn.style.opacity = "0.45";
+    micBtn.onclick = () => renderBot({ text: "Voice input isn't supported in this browser. Try Chrome!" });
+  }
+
+  function clearChatHistory() {
+    if (!confirm("Delete all chat messages? (Your taught memory, friends & notes will be kept)")) return;
+    state.history = [];
+    activeQuiz = null;
+    topicContext = { title: null, summary: "", extraParagraphs: [], extraIndex: 0 };
+    updateContextUI();
+    saveState();
+    chat.innerHTML = "";
+    if (state.userName) {
+      renderBot({ text: `🗑️ Chat cleared, ${getHonorific()}! Ready for your next question.` }, false);
+      setDefaultChips();
+    } else {
+      renderBot({ text: `⚡ Welcome to HARSH AI ${APP_VERSION}!\nFirst, what is your name?` }, false);
+    }
+  }
+  clearBtn.onclick = clearChatHistory;
+  clearDeckBtn.onclick = () => {
+    controlDeck.classList.remove("open");
+    deckBtn.classList.remove("active");
+    clearChatHistory();
+  };
+
+  function getTimeStr() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderMessage(payload, who, timeStr, save = true) {
+    const text = typeof payload === "string" ? payload : payload.text;
+    const wrap = document.createElement("div");
+    wrap.className = "msg-wrap " + who;
+
+    const bubble = document.createElement("div");
+    bubble.className = "msg";
+
+    if (typeof payload === "object" && payload.thumb) {
+      const card = document.createElement("div");
+      card.className = "wiki-card";
+      const img = document.createElement("img");
+      img.className = "wiki-thumb";
+      img.src = payload.thumb;
+      img.alt = payload.title || "Topic";
+      const txtDiv = document.createElement("div");
+      txtDiv.textContent = text;
+      card.appendChild(img);
+      card.appendChild(txtDiv);
+      bubble.appendChild(card);
+    } else {
+      bubble.textContent = text;
+    }
+
+    // Optional Best Friends Squad Grid
+    if (typeof payload === "object" && payload.squad && payload.squad.length) {
+      const grid = document.createElement("div");
+      grid.className = "squad-grid";
+      payload.squad.forEach((f) => {
+        const pill = document.createElement("button");
+        pill.className = "squad-pill" + (f.star ? " star" : "");
+        pill.textContent = (f.star ? "⭐ " : "🤝 ") + f.name;
+        pill.onclick = () => {
+          input.value = `who is ${f.name}`;
+          submit();
+        };
+        grid.appendChild(pill);
+      });
+      bubble.appendChild(grid);
+    }
+
+    if (typeof payload === "object" && payload.actions && payload.actions.length) {
+      const actWrap = document.createElement("div");
+      actWrap.className = "msg-actions";
+      payload.actions.forEach((a) => {
+        if (a.url) {
+          const link = document.createElement("a");
+          link.className = "action-pill";
+          link.href = a.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = a.label;
+          actWrap.appendChild(link);
+        } else if (a.cmd) {
+          const btn = document.createElement("button");
+          btn.className = "action-pill";
+          btn.textContent = a.label;
+          btn.onclick = () => { input.value = a.cmd; submit(); };
+          actWrap.appendChild(btn);
+        }
+      });
+      bubble.appendChild(actWrap);
+    }
+
+    wrap.appendChild(bubble);
+
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    const t = document.createElement("span");
+    t.textContent = timeStr || getTimeStr();
+    meta.appendChild(t);
+
+    if (who === "bot") {
+      const copy = document.createElement("button");
+      copy.className = "copy-btn";
+      copy.textContent = "Copy";
+      copy.onclick = () => {
+        navigator.clipboard?.writeText(text);
+        copy.textContent = "Copied!";
+        showToast("📋 Copied!");
+        setTimeout(() => copy.textContent = "Copy", 1200);
+      };
+      meta.appendChild(copy);
+    }
+
+    wrap.appendChild(meta);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+
+    if (save) {
+      state.history.push({ payload, who, time: timeStr || getTimeStr() });
+      saveState();
+    }
+  }
+
+  function showTyping(label = "Analyzing") {
+    hideTyping();
+    reactor.classList.add("thinking");
+    const el = document.createElement("div");
+    el.className = "typing";
+    el.id = "typingIndicator";
+    el.innerHTML = `<span>${label}</span><div class="dots"><span></span><span></span><span></span></div>`;
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function hideTyping() {
+    reactor.classList.remove("thinking");
+    const el = document.getElementById("typingIndicator");
+    if (el) el.remove();
+  }
+
+  function renderBot(payload, speakOut = true) {
+    hideTyping();
+    renderMessage(payload, "bot");
+    if (speakOut) speak(typeof payload === "string" ? payload : payload.text);
+  }
+
+  function setChips(list) {
+    chips.innerHTML = "";
+    list.forEach((c) => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => { input.value = c; submit(); };
+      chips.appendChild(b);
+    });
+  }
+
+  function setDefaultChips() {
+    if (topicContext.title) {
+      setChips([
+        "tell me more",
+        `history of ${topicContext.title}`,
+        "best friends",
+        "system status",
+        "quiz",
+        "help"
+      ]);
+    } else {
+      setChips([
+        "best friends",
+        "who is Harish",
+        "who are you",
+        "system status",
+        "standby mode",
+        "solve 3x + 6 = 21",
+        "quiz",
+        "help"
+      ]);
+    }
+  }
+
+  function buildSquadPayload(isTamil = false) {
+    const starred = state.friends.filter(f => f.star);
+    const listLines = state.friends.map((f, i) => {
+      const label = isTamil && f.tamil ? `${f.tamil} (${f.name})` : f.name;
+      return `${i + 1}. ${f.star ? "⭐ " : "🤝 "}${label}`;
+    }).join("\n");
+
+    const starNames = starred.map(f => isTamil && f.tamil ? `${f.tamil} (${f.name})` : f.name).join(", ");
+    const text = isTamil
+      ? `👥 ஹர்ஷித்தின் பெஸ்ட் பிரண்ட்ஸ் ஸ்குவாட் (${state.friends.length}):\n\n${listLines}${starNames ? `\n\n⭐ குறிப்பாக ${starNames} ஹர்ஷித்தின் நெருங்கிய பெஸ்ட் பிரண்ட்!` : ""}\n\nயாரைப் பற்றியும் தெரிஞ்சுக்க கீழே உள்ள பெயரைத் தொடவும்!`
+      : `👥 Harshit's Best Friends Squad (${state.friends.length}):\n\n${listLines}${starNames ? `\n\n⭐ Special shoutout to ${starNames}!` : ""}\n\nTap any friend below to ask about them:`;
+
+    return {
+      text,
+      squad: state.friends.map(f => ({ name: f.name, star: !!f.star })),
+      actions: [
+        { label: "💖 Who is Swetha?", cmd: "who is swetha" }
+      ]
+    };
+  }
+
+  function buildFriendReply(friend, isTamil = false) {
+    const displayName = isTamil && friend.tamil ? `${friend.tamil} (${friend.name})` : friend.name;
+    const text = isTamil
+      ? `🤝 ${displayName} — ஹர்ஷித்தின் பெஸ்ட் பிரண்ட்!${friend.star ? " ⭐" : ""}`
+      : `🤝 ${friend.name} is Harshit's best friend!${friend.star ? " ⭐" : ""}`;
+    return {
+      text,
+      actions: [
+        { label: "👥 All Best Friends", cmd: "best friends" },
+        { label: `🔍 Search "${friend.name}"`, url: `https://www.google.com/search?q=${encodeURIComponent(friend.name)}` }
+      ]
+    };
+  }
+
+  function getIdentityReply(cmd, rawText) {
+    const who = getHonorific();
+    const isTamilQuery = /[\u0B80-\u0BFF]/.test(rawText) || state.voiceLang === "ta-IN";
+
+    // Swetha (Harshit's girlfriend)
+    if (/\b(who is swetha|who is shwetha|who's swetha|about swetha|tell me about swetha|swetha who|swetha)\b/i.test(cmd) || /(ஸ்வேதா யார்|யார் ஸ்வேதா|சுவேதா யார்|யார் சுவேதா|ஸ்வேதா)/.test(cmd)) {
+      return {
+        text: /[\u0B80-\u0BFF]/.test(rawText)
+          ? `💖 ஸ்வேதா (Swetha) — ஹர்ஷித்தின் காதலி!`
+          : `💖 Swetha is Harshit's girlfriend!`
+      };
+    }
+
+    // Best Friends Squad list triggers (EN + Tamil)
+    if (
+      /\b(best friends|my best friends|who are my best friends|who are harshit'?s best friends|who is my best friend|my best friend|best friend list|friends list|my friends|show friends|squad|my squad|all friends)\b/i.test(cmd) ||
+      /(பெஸ்ட் பிரண்ட்|பெஸ்ட் ஃப்ரெண்ட்|நண்பர்கள்|என் நண்பர்கள்|நண்பர் யார்)/.test(cmd)
+    ) {
+      return buildSquadPayload(/[\u0B80-\u0BFF]/.test(rawText) || state.voiceLang === "ta-IN");
+    }
+
+    // Individual Best Friend lookup (only when asking directly or mentioning friend's name without complex unrelated question)
+    const strippedForFriend = cmd
+      .replace(/^(who is|who's|who was|tell me about|about|know about|is|my best friend|best friend)\s+/i, "")
+      .replace(/\s+(who is|who|yaru|yaar|யார்|என்பவர் யார்|பற்றி சொல்|பற்றி)\??$/i, "")
+      .replace(/^(யார்)\s+/i, "")
+      .trim();
+
+    const exactFriend = findMatchedFriend(strippedForFriend);
+    if (
+      exactFriend &&
+      (
+        normalizeText(strippedForFriend) === exactFriend.name.toLowerCase() ||
+        getFriendAliases(exactFriend).includes(normalizeText(strippedForFriend))
+      )
+    ) {
+      return buildFriendReply(exactFriend, isTamilQuery);
+    }
+
+    if (/\b(who are you|what are you|introduce yourself|your name|what is your name)\b/i.test(cmd) || /(நீ யார்|உன் பெயர்)/.test(cmd)) {
+      return {
+        text: /[\u0B80-\u0BFF]/.test(rawText)
+          ? `🤖 நான் HARSH AI ${APP_VERSION} — ஹர்ஷித் உருவாக்கிய J.A.R.V.I.S. AI உதவியாளர்! நண்பர்கள் விவரம், கேள்விகள், கணிதம், குரல் கட்டுப்பாடு, கேமரா & ஹேண்ட் கன்ட்ரோல் எல்லாமே என்னிடம் உள்ளது.`
+          : `🤖 I am HARSH AI ${APP_VERSION} — a J.A.R.V.I.S.-style AI assistant created by Harshit! I know Harshit's Best Friends Squad, answer questions with follow-up memory, solve math, run diagnostics, and wake up on clap or voice.`
+      };
+    }
+    if (/\b(who created you|who made you|who built you|who is your boss|who is your creator|who is harshit)\b/i.test(cmd) || /(உன்னை உருவாக்கியது|ஹர்ஷித் யார்)/.test(cmd)) {
+      return {
+        text: `⚡ Harshit is my creator and Chief Architect! He built HARSH AI ${APP_VERSION} with smart Q&A, Tamil & English voice support, Best Friends VIP memory, and Stark-style HUD controls.`
+      };
+    }
+    if (/\b(are you jarvis|jarvis mode)\b/i.test(cmd)) {
+      return { text: `🦾 I am HARSH AI running the J.A.R.V.I.S. Mark XI HUD Protocol, ${who}!` };
+    }
+    if (/\b(how are you|how's it going|how do you do)\b/i.test(cmd) || /(எப்படி இருக்கிறாய்|எப்படி இருக்கீங்க)/.test(cmd)) {
+      return {
+        text: /[\u0B80-\u0BFF]/.test(rawText)
+          ? `⚡ Arc Reactor 100%! அனைத்து சிஸ்டமும் ஆன்லைனில் உள்ளது, ${who}. இன்று நான் எப்படி உதவலாம்?`
+          : `⚡ Arc Reactor at 100%, all systems online and running smoothly, ${who}! How can I help you today?`
+      };
+    }
+    if (/\b(thank you|thanks|thx)\b/i.test(cmd) || /(நன்றி)/.test(cmd)) {
+      return { text: `Always a pleasure, ${who}! Let me know if you need anything else.` };
+    }
+    if (/\b(what can you do|your features|capabilities)\b/i.test(cmd)) {
+      return {
+        text: `🚀 I can recognize Harshit's Best Friends Squad, answer questions with topic continuation ('tell me more'), wake up on Double Clap 👏👏 or Voice, switch EN/தமிழ் voice mode, run Camera/Hand/Video Studio, solve algebra & math, define words, keep notes, set timers, control Bluetooth/IoT devices, and run quizzes!`
+      };
+    }
+    return null;
+  }
+
+  function tryLinearEquation(raw) {
+    const clean = raw.toLowerCase().replace(/^solve\s+/i, "").replace(/\s+/g, "");
+    const m = clean.match(/^([+-]?\d*\.?\d*)x([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)$/);
+    if (!m) return null;
+    const aStr = m[1];
+    const a = (aStr === "" || aStr === "+") ? 1 : (aStr === "-" ? -1 : parseFloat(aStr));
+    const b = m[2] ? parseFloat(m[2]) : 0;
+    const c = parseFloat(m[3]);
+    if (a === 0 || isNaN(a) || isNaN(b) || isNaN(c)) return null;
+    const x = (c - b) / a;
+    const xFmt = Number.isInteger(x) ? x : parseFloat(x.toFixed(4));
+    return `🧮 Step-by-step, ${getHonorific()}:\n${a}x ${b >= 0 ? "+ " + b : "- " + Math.abs(b)} = ${c}\n${a}x = ${c - b}\nx = ${xFmt}`;
+  }
+
+  function tryUnitConvert(raw) {
+    const m = raw.toLowerCase().match(/^(\d+(?:\.\d+)?)\s*(km|m|cm|miles|mi|kg|g|lb|lbs|c|celsius|f|fahrenheit)\s*(?:to|in)\s*(km|m|cm|miles|mi|kg|g|lb|lbs|c|celsius|f|fahrenheit)$/);
+    if (!m) return null;
+    const val = parseFloat(m[1]);
+    const from = m[2], to = m[3];
+    let res = null;
+    if (from === "km" && (to === "miles" || to === "mi")) res = val * 0.621371;
+    else if ((from === "miles" || from === "mi") && to === "km") res = val / 0.621371;
+    else if (from === "km" && to === "m") res = val * 1000;
+    else if (from === "m" && to === "km") res = val / 1000;
+    else if (from === "m" && to === "cm") res = val * 100;
+    else if (from === "cm" && to === "m") res = val / 100;
+    else if (from === "kg" && to === "g") res = val * 1000;
+    else if (from === "g" && to === "kg") res = val / 1000;
+    else if (from === "kg" && (to === "lb" || to === "lbs")) res = val * 2.20462;
+    else if ((from === "lb" || from === "lbs") && to === "kg") res = val / 2.20462;
+    else if ((from === "c" || from === "celsius") && (to === "f" || to === "fahrenheit")) res = (val * 9 / 5) + 32;
+    else if ((from === "f" || from === "fahrenheit") && (to === "c" || to === "celsius")) res = (val - 32) * 5 / 9;
+    if (res === null) return null;
+    return `📏 Conversion: ${val} ${from} = ${parseFloat(res.toFixed(4))} ${to}`;
+  }
+
+  function tryMath(raw) {
+    const eq = tryLinearEquation(raw);
+    if (eq) return eq;
+    const conv = tryUnitConvert(raw);
+    if (conv) return conv;
+
+    const expr = raw.toLowerCase()
+      .replace(/^(calculate|calc|solve|what is|math)\s+/i, "")
+      .replace(/×|x/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/\^/g, "**")
+      .replace(/(\d+(?:\.\d+)?)%\s*of\s*(\d+(?:\.\d+)?)/g, "(($1/100)*$2)")
+      .replace(/sqrt\(([^)]+)\)/g, "Math.sqrt($1)")
+      .replace(/\bpi\b/g, "Math.PI")
+      .trim();
+
+    if (!/[0-9]/.test(expr)) return null;
+    if (!/^[0-9+\-*/().\s%MathsqrtPI*]+$/.test(expr)) return null;
+    if (!/[+\-*/]|Math\.sqrt/.test(expr)) return null;
+
+    try {
+      const result = Function('"use strict"; return (' + expr + ')')();
+      if (typeof result === "number" && isFinite(result)) {
+        const formatted = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+        return `🧮 Result: ${formatted}`;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  const QUIZ_BANK = [
+    { q: "Which planet is known as the Red Planet?", options: ["A) Venus", "B) Mars", "C) Jupiter", "D) Saturn"], ans: "b", exp: "Mars looks red because of iron oxide on its surface." },
+    { q: "What does CPU stand for?", options: ["A) Central Process Unit", "B) Computer Personal Unit", "C) Central Processing Unit", "D) Core Program Unit"], ans: "c", exp: "Central Processing Unit — the brain of a computer." },
+    { q: "Which space agency launched Chandrayaan?", options: ["A) NASA", "B) ESA", "C) SpaceX", "D) ISRO"], ans: "d", exp: "ISRO (Indian Space Research Organisation)!" },
+    { q: "In Python, which keyword defines a function?", options: ["A) func", "B) def", "C) define", "D) function"], ans: "b", exp: "Python uses `def` to define functions." }
+  ];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  async function runDiagnostics() {
+    let batInfo = "Unavailable";
+    if (navigator.getBattery) {
+      try {
+        const b = await navigator.getBattery();
+        batInfo = `${Math.round(b.level * 100)}% (${b.charging ? "Charging ⚡" : "Discharging"})`;
+      } catch (e) {}
+    }
+    const cores = navigator.hardwareConcurrency || "Unknown";
+    const mem = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Unknown";
+    const net = navigator.onLine ? "Online 🟢" : "Offline 🔴";
+    const res = `${window.screen.width} × ${window.screen.height}`;
+    return {
+      text: [
+        `🖥️ HARSH AI ${APP_VERSION} SYSTEM DIAGNOSTICS:`,
+        `• Active User: ${state.userName || "Guest"} ${state.isBoss ? "(Creator / Boss 👑)" : state.isBestFriend ? "(VIP Best Friend 🤝)" : ""}`,
+        `• Power Core (Battery): ${batInfo}`,
+        `• Network Link: ${net}`,
+        `• Processor Cores: ${cores}`,
+        `• Approx. RAM: ${mem}`,
+        `• Display HUD: ${res}`,
+        `• HUD Theme: ${(state.theme || "dark").toUpperCase()} · Accent: ${(state.accent || "cyan").toUpperCase()}`,
+        `• Active Topic: ${topicContext.title || "None"}`,
+        `• Best Friends Squad: ${state.friends.length} members`,
+        `• Memory Banks: ${Object.keys(state.memory).length} taught items, ${state.notes.length} notes`,
+        `All systems nominal, ${getHonorific()}.`
+      ].join("\n")
+    };
+  }
+
+  async function fetchDictionary(word) {
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const entry = data[0];
+      const meaning = entry.meanings?.[0];
+      const def = meaning?.definitions?.[0];
+      if (!def) return null;
+      let text = `📖 ${entry.word} (${meaning.partOfSpeech})\n${def.definition}`;
+      if (def.example) text += `\n\nExample: "${def.example}"`;
+      return { text };
+    } catch (e) { return null; }
+  }
+
+  function extractSearchTopic(raw) {
+    return raw
+      .replace(/[?!.]+$/g, "")
+      .replace(/^(who is|who was|who are|what is|what was|what are|where is|when was|tell me about|explain|define|meaning of|information about|about|how does|why is)\s+/i, "")
+      .replace(/^(a|an|the)\s+/i, "")
+      .trim();
+  }
+
+  async function fetchTopicContinuation() {
+    if (!topicContext.title) return null;
+    if (topicContext.extraParagraphs.length === 0) {
+      try {
+        const url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(topicContext.title)}&format=json&origin=*`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data?.query?.pages || {};
+          const page = Object.values(pages)[0];
+          if (page && page.extract) {
+            const paras = page.extract
+              .split(/\n+/)
+              .map(p => p.trim())
+              .filter(p => p.length > 70 && !p.startsWith("=="));
+            topicContext.extraParagraphs = paras.slice(1, 10);
+            topicContext.extraIndex = 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (topicContext.extraIndex < topicContext.extraParagraphs.length) {
+      const chunk = topicContext.extraParagraphs[topicContext.extraIndex];
+      topicContext.extraIndex++;
+      const hasMore = topicContext.extraIndex < topicContext.extraParagraphs.length;
+      const actions = [];
+      if (hasMore) actions.push({ label: "➕ Continue more", cmd: "tell me more" });
+      actions.push({ label: "📖 Full Wikipedia", url: `https://en.wikipedia.org/wiki/${encodeURIComponent(topicContext.title)}` });
+      return {
+        text: `📡 Continuing on ${topicContext.title}:\n\n${chunk}`,
+        actions
+      };
+    }
+
+    return {
+      text: `That covers the main archive data on ${topicContext.title}, ${getHonorific()}. Want to search Google for deeper info?`,
+      actions: [{ label: `🔍 Search "${topicContext.title}"`, url: `https://www.google.com/search?q=${encodeURIComponent(topicContext.title)}` }]
+    };
+  }
+
+  async function fetchWikipediaAnswer(rawQuestion, forcedQuery = null) {
+    const topic = forcedQuery || extractSearchTopic(rawQuestion);
+    if (!topic || topic.length < 2) return null;
+    try {
+      const sRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topic)}&srlimit=1&format=json&origin=*`);
+      if (!sRes.ok) return null;
+      const sData = await sRes.json();
+      const topHit = sData?.query?.search?.[0];
+      if (!topHit) return null;
+      const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topHit.title)}`);
+      if (!sumRes.ok) return null;
+      const sumData = await sumRes.json();
+      if (!sumData.extract) return null;
+
+      topicContext = {
+        title: sumData.title,
+        summary: sumData.extract,
+        extraParagraphs: [],
+        extraIndex: 0
+      };
+      updateContextUI();
+      setDefaultChips();
+
+      return {
+        title: sumData.title,
+        text: `💡 ${sumData.title}\n\n${sumData.extract}`,
+        thumb: sumData.thumbnail?.source || null,
+        actions: [
+          { label: "➕ Tell me more", cmd: "tell me more" },
+          { label: "📖 Wikipedia", url: sumData.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(topHit.title)}` },
+          { label: "🔍 Google", url: `https://www.google.com/search?q=${encodeURIComponent(rawQuestion)}` }
+        ]
+      };
+    } catch (e) { return null; }
+  }
+
+  function registerUserName(rawName) {
+    const cleaned = rawName.replace(/^(my name is|i am|i'm|this is|call me)\s+/i, "").trim();
+    const displayName = cleaned || rawName.trim();
+    const matchedFriend = findMatchedFriend(displayName);
+    state.userName = matchedFriend && displayName.length <= matchedFriend.name.length + 4 ? matchedFriend.name : displayName;
+    state.isBoss = isCreatorName(displayName);
+    state.isBestFriend = !state.isBoss && !!matchedFriend;
+    saveState();
+    updateHeaderStatus();
+    setDefaultChips();
+
+    if (state.isBoss) {
+      return {
+        text: `⚡ Welcome back, Boss (${displayName})! 👑\nAll HARSH AI ${APP_VERSION} J.A.R.V.I.S. systems are unlocked and at your service. What's the mission today?`
+      };
+    }
+    if (state.isBestFriend) {
+      return {
+        text: `🤝 Hey ${state.userName}! Welcome to HARSH AI ${APP_VERSION}!\nHarshit saved you as one of his Best Friends${matchedFriend.star ? " ⭐" : ""}. Ask me anything, check out the squad, solve math, or play a quiz!`,
+        actions: [{ label: "👥 See Best Friends Squad", cmd: "best friends" }]
+      };
+    }
+    return {
+      text: `👋 Welcome, ${displayName}!\nI'm HARSH AI ${APP_VERSION} — a smart AI assistant created by Harshit. Ask me any question, solve math, play a quiz, or type "help"!`
+    };
+  }
+
+  async function handleQuery(rawText) {
+    const text = rawText.trim();
+    const cmd = text.toLowerCase();
+    const who = getHonorific();
+
+    // Name change / introduction anytime
+    if (/^(my name is|i am|i'm|call me)\s+(.+)$/i.test(text) || isCreatorName(text)) {
+      return registerUserName(text);
+    }
+
+    if (cmd === "change name" || cmd === "switch user") {
+      state.userName = null;
+      state.isBoss = false;
+      state.isBestFriend = false;
+      saveState();
+      updateHeaderStatus();
+      return { text: "Sure! What is your name?" };
+    }
+
+    // Dynamic Add / Remove Best Friend commands
+    const addFriendMatch = text.match(/^add friend\s+(.+)$/i);
+    if (addFriendMatch) {
+      const fName = addFriendMatch[1].trim();
+      if (!fName) return { text: "Format: add friend <name>" };
+      if (state.friends.some(f => f.name.toLowerCase() === fName.toLowerCase())) {
+        return { text: `🤝 ${fName} is already in Harshit's Best Friends Squad!`, actions: [{ label: "👥 View Squad", cmd: "best friends" }] };
+      }
+      state.friends.push({ name: fName, star: false, tamil: "", aliases: [fName.toLowerCase()] });
+      saveState();
+      renderFriendsManager();
+      return {
+        text: `✅ Added ${fName} to Harshit's Best Friends Squad, ${who}!`,
+        actions: [{ label: "👥 View Squad", cmd: "best friends" }]
+      };
+    }
+
+    // 0. Camera, Hand Control & Video Creator Commands
+    if (/(open camera|camera control|hand control|gesture control|create video|record video|video studio)/i.test(cmd)) {
+      setTimeout(() => openVisionStudio(cmd.includes("hand") || cmd.includes("gesture")), 250);
+      return { text: `🎥 Launching Vision, Hand Gesture & Video Studio, ${who}!` };
+    }
+
+    // 1. Standby / Sleep Commands
+    if (cmd === "standby" || cmd === "standby mode" || cmd === "sleep" || cmd === "go to sleep") {
+      setTimeout(enterStandbyMode, 350);
+      return { text: `💤 Entering Standby Mode, ${who}. Clap twice 👏👏 (or switch to Voice Wake) whenever you need me!` };
+    }
+
+    // 2. Identity, Swetha, Best Friends Squad Q&A
+    const idReply = getIdentityReply(cmd, text);
+    if (idReply) return idReply;
+
+    // 3. Stark Protocols & Controls
+    if (cmd === "system status" || cmd === "diagnostics") return await runDiagnostics();
+    if (cmd === "red alert") {
+      state.alertMode = true;
+      applyVisuals();
+      saveState();
+      return { text: `🚨 Red Alert Protocol engaged, ${who}! Tactical HUD online.` };
+    }
+    if (cmd === "normal mode" || cmd === "stand down" || cmd === "cancel alert") {
+      state.alertMode = false;
+      applyVisuals();
+      saveState();
+      return { text: `✅ Red Alert cancelled. Returning to normal HUD, ${who}.` };
+    }
+    if (cmd === "focus mode") {
+      setTimeout(() => {
+        renderBot({ text: `🎯 Focus session complete, ${who}! Time for a 5-minute recharge.` });
+      }, 25 * 60000);
+      return { text: `🎯 Focus Protocol initiated for 25 minutes, ${who}. I'll notify you when time is up.` };
+    }
+    if (cmd === "fullscreen") {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      return { text: `⛶ Engaging Fullscreen HUD, ${who}.` };
+    }
+    if (cmd === "open spotify") { window.open("https://open.spotify.com", "_blank"); return { text: `🎵 Launching Spotify, ${who}.` }; }
+    if (cmd === "open github") { window.open("https://github.com", "_blank"); return { text: `💻 Opening GitHub, ${who}.` }; }
+    if (cmd === "open youtube") { window.open("https://www.youtube.com", "_blank"); return { text: `▶️ Launching YouTube, ${who}.` }; }
+    if (cmd === "open google") { window.open("https://www.google.com", "_blank"); return { text: `🔍 Opening Google, ${who}.` }; }
+    if (cmd.startsWith("youtube ")) {
+      const q = text.slice(8).trim();
+      window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(q), "_blank");
+      return { text: `▶️ Searching YouTube for "${q}", ${who}…` };
+    }
+    if (cmd.startsWith("search ") || cmd.startsWith("google ")) {
+      const q = text.replace(/^(search|google)\s+/i, "").trim();
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank");
+      return { text: `🔍 Scanning Google for "${q}", ${who}…` };
+    }
+
+    // 4. Quiz Answer
+    if (activeQuiz && ["a", "b", "c", "d"].includes(cmd)) {
+      const q = activeQuiz;
+      activeQuiz = null;
+      setDefaultChips();
+      if (cmd === q.ans) {
+        state.quizScore = (state.quizScore || 0) + 1;
+        saveState();
+        return { text: `🎉 Spot on, ${who}! ${q.exp}\n🏆 Score: ${state.quizScore}`, actions: [{ label: "Next Question ➡️", cmd: "quiz" }] };
+      } else {
+        return { text: `❌ Not quite, ${who}. Correct answer: ${q.ans.toUpperCase()}.\n${q.exp}\n🏆 Score: ${state.quizScore || 0}`, actions: [{ label: "Try Another ➡️", cmd: "quiz" }] };
+      }
+    }
+
+    if (state.memory[cmd]) return { text: state.memory[cmd] };
+
+    if (cmd.startsWith("teach:") || cmd.startsWith("learn:")) {
+      const body = text.slice(text.indexOf(":") + 1).trim();
+      const parts = body.split("=");
+      if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) {
+        return { text: "Format: teach: question = answer" };
+      }
+      const q = parts[0].trim().toLowerCase();
+      const a = parts.slice(1).join("=").trim();
+      state.memory[q] = a;
+      saveState();
+      return { text: `✅ Saved to memory, ${who}. When you say "${q}", I'll reply:\n"${a}"` };
+    }
+
+    if (cmd === "show memory") {
+      const keys = Object.keys(state.memory);
+      if (!keys.length) return { text: `Memory is empty, ${who}. Teach me using: teach: key = value` };
+      return { text: "🧠 Memory Banks:\n" + keys.map((k, i) => `${i + 1}. ${k} → ${state.memory[k]}`).join("\n") };
+    }
+
+    if (cmd === "quiz" || cmd === "start quiz") {
+      activeQuiz = pick(QUIZ_BANK);
+      setChips(["A", "B", "C", "D"]);
+      return { text: `🧠 Quick Quiz, ${who}!\n\n${activeQuiz.q}\n\n${activeQuiz.options.join("\n")}` };
+    }
+
+    if (cmd.startsWith("add note ") || cmd.startsWith("note ")) {
+      const note = text.replace(/^(add note|note)\s+/i, "").trim();
+      if (!note) return { text: `Please specify the note content, ${who}.` };
+      state.notes.push(note);
+      saveState();
+      return { text: `📝 Logged Note #${state.notes.length}: "${note}"` };
+    }
+    if (cmd === "show notes" || cmd === "notes") {
+      if (!state.notes.length) return { text: `📝 No notes saved yet, ${who}.` };
+      return { text: "📝 Mission Logs:\n" + state.notes.map((n, i) => `${i + 1}. ${n}`).join("\n") };
+    }
+    if (cmd === "clear notes") {
+      state.notes = [];
+      saveState();
+      return { text: `🗑️ All notes cleared, ${who}.` };
+    }
+
+    if (cmd === "export chat") {
+      const lines = state.history.map(h => `[${h.time}] ${h.who === "me" ? (state.userName || "User") : "HARSH AI"}: ${typeof h.payload === "string" ? h.payload : h.payload.text}`);
+      const blob = new Blob([lines.join("\n\n")], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "HARSH_AI_Log.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      return { text: `💾 Chat exported as HARSH_AI_Log.txt, ${who}.` };
+    }
+
+    const timerMatch = cmd.match(/^timer\s+(\d+)\s*(s|sec|secs|seconds|m|min|mins|minutes)?$/);
+    if (timerMatch) {
+      const amount = parseInt(timerMatch[1], 10);
+      const unit = timerMatch[2] || "s";
+      const ms = unit.startsWith("m") ? amount * 60000 : amount * 1000;
+      if (ms > 3600000) return { text: `⏳ Keep timers under 60 minutes, ${who}.` };
+      setTimeout(() => {
+        renderBot({ text: `⏰ Time's up, ${who}! Your ${amount}${unit[0]} countdown is complete.` });
+      }, ms);
+      return { text: `⏱️ Countdown set for ${amount} ${unit.startsWith("m") ? "minute(s)" : "second(s)"}, ${who}.` };
+    }
+
+    if (/^(hi|hello|hey|jarvis|vanakkam|good morning|good evening)\b/.test(cmd) || /(வணக்கம்|ஹாய்|ஹலோ)/.test(cmd)) {
+      return {
+        text: /[\u0B80-\u0BFF]/.test(text)
+          ? `வணக்கம் ${who}! அனைத்து சிஸ்டமும் ஆன்லைனில் உள்ளது. இன்று எப்படி உதவலாம்?`
+          : `Hello ${who}! All systems are online. How can I help you today?`
+      };
+    }
+    if (cmd === "time" || cmd.includes("what time") || /(நேரம்|டைம் என்ன)/.test(cmd)) {
+      return { text: "🕒 Current time: " + new Date().toLocaleTimeString() };
+    }
+    if (cmd === "date" || cmd.includes("what date") || /(தேதி|இன்று என்ன நாள்)/.test(cmd)) {
+      return { text: "📅 Today is " + new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) };
+    }
+    if (cmd === "help" || cmd === "commands" || /(உதவி)/.test(cmd)) {
+      return {
+        text: [
+          `⚡ HARSH AI ${APP_VERSION} — Command Guide:`,
+          "• Best Friends Squad: 'best friends', 'who is Harish', 'add friend <name>'",
+          "• Clap & Voice Wake: Tap 👏 above → Clap twice 👏👏 (or switch to Voice Wake!)",
+          "• Follow-up Memory: Ask any topic, then say 'tell me more', 'continue', or ask follow-ups!",
+          "• Stark Controls: 'system status', 'red alert', 'normal mode', 'focus mode', 'change name'",
+          "• Camera & Video: 'open camera', 'hand control', 'video studio'",
+          "• Quick Launch: 'open youtube', 'open spotify', 'open github', 'youtube <topic>'",
+          "• Math & Algebra: 'solve 3x + 6 = 21', '100 km to miles', 'sqrt(144)'",
+          "• Memory & Logs: 'teach: q = a', 'add note <text>', 'timer 10s', 'quiz', 'export chat'"
+        ].join("\n")
+      };
+    }
+
+    const mathAns = tryMath(text);
+    if (mathAns) return { text: mathAns };
+
+    const dictMatch = cmd.match(/^(?:define|meaning of|definition of|what does)\s+([a-zA-Z-]+)(?:\s+mean)?\??$/i);
+    if (dictMatch) {
+      showTyping("Scanning dictionary");
+      const dictAns = await fetchDictionary(dictMatch[1]);
+      if (dictAns) return dictAns;
+    }
+
+    // 5. CONVERSATION CONTINUATION HANDLER
+    const isContinueCmd = /^(more|tell me more|continue|explain more|go on|keep going|what else|details|next)$/i.test(cmd);
+    if (isContinueCmd && topicContext.title) {
+      showTyping(`Continuing on ${topicContext.title}`);
+      const cont = await fetchTopicContinuation();
+      if (cont) return cont;
+    }
+
+    // 6. FOLLOW-UP PRONOUN RESOLUTION
+    let resolvedQuery = null;
+    if (topicContext.title && /\b(he|him|his|she|her|it|its|they|them|their|this|that)\b/i.test(cmd)) {
+      resolvedQuery = `${topicContext.title} ${text.replace(/\b(he|him|his|she|her|it|its|they|them|their|this|that)\b/gi, "").trim()}`;
+    }
+
+    showTyping(resolvedQuery ? `Following up on ${topicContext.title}` : "Scanning global database");
+    const wikiAns = await fetchWikipediaAnswer(text, resolvedQuery);
+    if (wikiAns) return wikiAns;
+
+    return {
+      text: `No direct match in local archives for "${text}", ${who}. Shall I run a Google scan?`,
+      actions: [{ label: "🔍 Scan Google", url: `https://www.google.com/search?q=${encodeURIComponent(text)}` }]
+    };
+  }
+
+  async function submit() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    renderMessage(text, "me");
+
+    // SECRET PASSWORD CHECK ("Hello Swetha" / "ஹலோ ஸ்வேதா")
+    if (isSecretPassword(text)) {
+      openMasterPanel();
+      renderBot({ text: "🔓 Secret Password Accepted! Opening Master Control Panel, Best Friends Squad, Settings, Source Code & Electronic Device Controller…" }, false);
+      return;
+    }
+
+    // FIRST-TIME USER ONBOARDING
+    if (!state.userName) {
+      const welcomeReply = registerUserName(text);
+      renderBot(welcomeReply);
+      return;
+    }
+
+    showTyping("Processing");
+    const reply = await handleQuery(text);
+    renderBot(reply);
+  }
+
+  sendBtn.onclick = submit;
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+
+  // ==========================================================
+  // MASTER CONTROL PANEL + SECRET PASSWORD + BEST FRIENDS MANAGER
+  // + NEARBY ELECTRONIC DEVICE CONTROLLER (BLUETOOTH & IOT)
+  // ==========================================================
+  const masterPanelOverlay = document.getElementById("masterPanelOverlay");
+  const closeMasterBtn = document.getElementById("closeMasterBtn");
+  const btScanBtn = document.getElementById("btScanBtn");
+  const btStatus = document.getElementById("btStatus");
+  const deviceGrid = document.getElementById("deviceGrid");
+  const newDevName = document.getElementById("newDevName");
+  const newDevUrl = document.getElementById("newDevUrl");
+  const addDevBtn = document.getElementById("addDevBtn");
+  const friendsGrid = document.getElementById("friendsGrid");
+  const newFriendName = document.getElementById("newFriendName");
+  const newFriendTamil = document.getElementById("newFriendTamil");
+  const addFriendBtn = document.getElementById("addFriendBtn");
+  const secretPassInput = document.getElementById("secretPassInput");
+  const savePassBtn = document.getElementById("savePassBtn");
+  const mpThemeBtn = document.getElementById("mpThemeBtn");
+  const mpAlertBtn = document.getElementById("mpAlertBtn");
+  const mpTtsBtn = document.getElementById("mpTtsBtn");
+  const mpResetBtn = document.getElementById("mpResetBtn");
+  const codeViewer = document.getElementById("codeViewer");
+  const copyCodeBtn = document.getElementById("copyCodeBtn");
+  const downloadCodeBtn = document.getElementById("downloadCodeBtn");
+
+  if (!state.secretPassword || state.secretPassword === "hello fine man") state.secretPassword = "hello swetha";
+  if (!state.devices) {
+    state.devices = [
+      { id: 1, name: "💡 Room Light", on: false, url: "" },
+      { id: 2, name: "🌀 Ceiling Fan", on: false, url: "" },
+      { id: 3, name: "❄️ Smart AC", on: false, url: "" },
+      { id: 4, name: "🔌 Smart Plug", on: false, url: "" }
+    ];
+  }
+
+  function isSecretPassword(raw) {
+    const t = raw.trim().toLowerCase().replace(/[.,!?]/g, "");
+    const saved = (state.secretPassword || "hello swetha").trim().toLowerCase();
+    return (
+      t === saved ||
+      t.includes(saved) ||
+      t.includes("hello swetha") ||
+      t.includes("hello shwetha") ||
+      t.includes("ஹலோ ஸ்வேதா") ||
+      t.includes("ஹலோ சுவேதா")
+    );
+  }
+
+  function renderDevices() {
+    deviceGrid.innerHTML = "";
+    state.devices.forEach((dev, idx) => {
+      const card = document.createElement("div");
+      card.className = "device-card" + (dev.on ? " on" : "");
+
+      const top = document.createElement("div");
+      top.className = "device-top";
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = dev.name;
+      const delSpan = document.createElement("span");
+      delSpan.textContent = "✖";
+      delSpan.title = "Remove";
+      delSpan.style.cssText = "cursor:pointer;color:var(--danger);font-size:0.75rem;";
+      delSpan.onclick = () => {
+        state.devices.splice(idx, 1);
+        saveState();
+        renderDevices();
+      };
+      top.appendChild(nameSpan);
+      top.appendChild(delSpan);
+
+      const status = document.createElement("div");
+      status.className = "device-status";
+      status.textContent = `${dev.on ? "🟢 POWER ON" : "⚪ POWER OFF"}${dev.url ? " · IoT Linked" : " · Local HUD"}`;
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.className = "toggle-btn";
+      toggleBtn.textContent = dev.on ? "TURN OFF" : "TURN ON";
+      toggleBtn.onclick = async () => {
+        dev.on = !dev.on;
+        saveState();
+        renderDevices();
+        playSciFiSound("clap");
+        if (dev.url) {
+          const targetUrl = dev.url + (dev.url.includes("?") ? "&" : "?") + "state=" + (dev.on ? "on" : "off");
+          try { await fetch(targetUrl, { mode: "no-cors" }); } catch (e) {}
+        }
+      };
+
+      card.appendChild(top);
+      card.appendChild(status);
+      card.appendChild(toggleBtn);
+      deviceGrid.appendChild(card);
+    });
+  }
+
+  function renderFriendsManager() {
+    if (!friendsGrid) return;
+    friendsGrid.innerHTML = "";
+    state.friends.forEach((f, idx) => {
+      const card = document.createElement("div");
+      card.className = "device-card" + (f.star ? " starred" : "");
+
+      const top = document.createElement("div");
+      top.className = "device-top";
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = (f.star ? "⭐ " : "🤝 ") + f.name;
+      const delSpan = document.createElement("span");
+      delSpan.textContent = "✖";
+      delSpan.title = "Remove Friend";
+      delSpan.style.cssText = "cursor:pointer;color:var(--danger);font-size:0.75rem;";
+      delSpan.onclick = () => {
+        state.friends.splice(idx, 1);
+        saveState();
+        renderFriendsManager();
+        showToast(`Removed ${f.name}`);
+      };
+      top.appendChild(nameSpan);
+      top.appendChild(delSpan);
+
+      const status = document.createElement("div");
+      status.className = "device-status";
+      status.textContent = `${f.star ? "Starred Best Friend" : "Best Friend"}${f.tamil ? " · " + f.tamil : ""}`;
+
+      const row = document.createElement("div");
+      row.className = "friend-actions-row";
+      const starBtn = document.createElement("button");
+      starBtn.textContent = f.star ? "⭐ Starred" : "☆ Star";
+      if (f.star) starBtn.classList.add("star-active");
+      starBtn.onclick = () => {
+        f.star = !f.star;
+        saveState();
+        renderFriendsManager();
+      };
+      const askBtn = document.createElement("button");
+      askBtn.textContent = "💬 Ask";
+      askBtn.onclick = () => {
+        masterPanelOverlay.classList.remove("open");
+        input.value = `who is ${f.name}`;
+        submit();
+      };
+      row.appendChild(starBtn);
+      row.appendChild(askBtn);
+
+      card.appendChild(top);
+      card.appendChild(status);
+      card.appendChild(row);
+      friendsGrid.appendChild(card);
+    });
+  }
+
+  function openMasterPanel() {
+    playSciFiSound("boot");
+    secretPassInput.value = state.secretPassword || "hello swetha";
+    renderDevices();
+    renderFriendsManager();
+    codeViewer.value = PRISTINE_APP_HTML;
+    masterPanelOverlay.classList.add("open");
+    speak("Master Control Panel unlocked. Welcome, Boss.");
+  }
+
+  closeMasterBtn.onclick = () => masterPanelOverlay.classList.remove("open");
+
+  document.querySelectorAll(".master-tab").forEach((tab) => {
+    tab.onclick = () => {
+      document.querySelectorAll(".master-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      const target = document.getElementById(tab.getAttribute("data-tab"));
+      if (target) target.classList.add("active");
+      if (tab.getAttribute("data-tab") === "codePane") {
+        codeViewer.value = PRISTINE_APP_HTML;
+      } else if (tab.getAttribute("data-tab") === "friendsPane") {
+        renderFriendsManager();
+      }
+    };
+  });
+
+  // Accent Color Swatches
+  document.querySelectorAll("#accentSwatches .swatch-btn").forEach((btn) => {
+    btn.onclick = () => {
+      state.accent = btn.getAttribute("data-accent") || "cyan";
+      applyVisuals();
+      saveState();
+      showToast(`🎨 Accent: ${btn.textContent.trim()}`);
+    };
+  });
+
+  addFriendBtn.onclick = () => {
+    const name = newFriendName.value.trim();
+    if (!name) return;
+    const tamil = newFriendTamil.value.trim();
+    const aliases = [name.toLowerCase()];
+    if (tamil) aliases.push(tamil.toLowerCase());
+    state.friends.push({ name, star: false, tamil, aliases });
+    newFriendName.value = "";
+    newFriendTamil.value = "";
+    saveState();
+    renderFriendsManager();
+    showToast(`✅ Added ${name}`);
+  };
+
+  // Web Bluetooth Scanner
+  btScanBtn.onclick = async () => {
+    if (!navigator.bluetooth) {
+      btStatus.textContent = "⚠️ Web Bluetooth requires Chrome (Android / Desktop) over HTTPS (GitHub Pages).";
+      return;
+    }
+    btStatus.textContent = "🔍 Scanning for nearby Bluetooth devices…";
+    try {
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: ["battery_service", "device_information"]
+      });
+      btStatus.textContent = `✅ Connected to: ${device.name || "Unnamed BT Device"} (ID: ${device.id})`;
+      playSciFiSound("boot");
+      if (!state.devices.some(d => d.name.includes(device.name || device.id))) {
+        state.devices.push({ id: Date.now(), name: "🔵 " + (device.name || "BT Device"), on: true, url: "" });
+        saveState();
+        renderDevices();
+      }
+    } catch (err) {
+      btStatus.textContent = "ℹ️ Scan cancelled or no device selected.";
+    }
+  };
+
+  addDevBtn.onclick = () => {
+    const name = newDevName.value.trim();
+    if (!name) return;
+    state.devices.push({ id: Date.now(), name: "⚡ " + name, on: false, url: newDevUrl.value.trim() });
+    newDevName.value = "";
+    newDevUrl.value = "";
+    saveState();
+    renderDevices();
+  };
+
+  savePassBtn.onclick = () => {
+    const p = secretPassInput.value.trim();
+    if (!p) return;
+    state.secretPassword = p.toLowerCase();
+    saveState();
+    showToast("🔐 Secret password updated!");
+  };
+
+  mpThemeBtn.onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyVisuals(); saveState(); };
+  mpAlertBtn.onclick = () => { state.alertMode = !state.alertMode; applyVisuals(); saveState(); };
+  mpTtsBtn.onclick = () => { state.tts = !state.tts; updateTtsBtn(); saveState(); };
+  mpResetBtn.onclick = () => {
+    if (!confirm("Reset ALL HARSH AI settings, memory, friends, devices, and chat?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  };
+
+  copyCodeBtn.onclick = () => {
+    navigator.clipboard?.writeText(codeViewer.value);
+    copyCodeBtn.textContent = "✅ Copied!";
+    showToast("📋 Source code copied!");
+    setTimeout(() => copyCodeBtn.textContent = "📋 Copy Full Code", 1400);
+  };
+
+  function downloadFullAppFile() {
+    const blob = new Blob([PRISTINE_APP_HTML], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "index.html";
+    a.click();
+    URL.revokeObjectURL(url);
+    playSciFiSound("clap");
+    showToast(`⬇️ Downloaded clean ${APP_VERSION}`);
+  }
+
+  downloadCodeBtn.onclick = downloadFullAppFile;
+
+  const quickDownloadBtn = document.getElementById("quickDownloadBtn");
+  const deckDownloadBtn = document.getElementById("deckDownloadBtn");
+  if (quickDownloadBtn) {
+    const origSvg = quickDownloadBtn.innerHTML;
+    quickDownloadBtn.onclick = () => {
+      downloadFullAppFile();
+      quickDownloadBtn.textContent = "✅";
+      setTimeout(() => { quickDownloadBtn.innerHTML = origSvg; }, 1400);
+    };
+  }
+  if (deckDownloadBtn) {
+    deckDownloadBtn.onclick = () => {
+      controlDeck.classList.remove("open");
+      deckBtn.classList.remove("active");
+      downloadFullAppFile();
+      renderBot({ text: `⬇️ Clean HARSH AI ${APP_VERSION} (index.html) downloaded, ${getHonorific()}!` }, false);
+    };
+  }
+
+  // ==========================================================
+  // VISION STUDIO: CAMERA CONTROL + HAND GESTURE + VIDEO CREATOR
+  // ==========================================================
+  const visionOverlay = document.getElementById("visionOverlay");
+  const visionBtn = document.getElementById("visionBtn");
+  const visionDeckBtn = document.getElementById("visionDeckBtn");
+  const closeVisionBtn = document.getElementById("closeVisionBtn");
+  const camVideo = document.getElementById("camVideo");
+  const camCanvas = document.getElementById("camCanvas");
+  const camCtx = camCanvas.getContext("2d", { willReadFrequently: true });
+  const visionHudStatus = document.getElementById("visionHudStatus");
+  const recBadge = document.getElementById("recBadge");
+  const recTimer = document.getElementById("recTimer");
+  const gestureZones = document.getElementById("gestureZones");
+  const gzLeft = document.getElementById("gzLeft");
+  const gzCenter = document.getElementById("gzCenter");
+  const gzRight = document.getElementById("gzRight");
+  const startCamBtn = document.getElementById("startCamBtn");
+  const flipCamBtn = document.getElementById("flipCamBtn");
+  const handCtrlBtn = document.getElementById("handCtrlBtn");
+  const snapBtn = document.getElementById("snapBtn");
+  const camFilterSel = document.getElementById("camFilterSel");
+  const handStatusText = document.getElementById("handStatusText");
+  const videoCaptionInput = document.getElementById("videoCaptionInput");
+  const recVideoBtn = document.getElementById("recVideoBtn");
+  const downloadVideoLink = document.getElementById("downloadVideoLink");
+  const videoPreview = document.getElementById("videoPreview");
+
+  let camStream = null;
+  let camFacing = "user";
+  let visionRaf = null;
+  let handControlOn = false;
+  let prevFrameData = null;
+  let lastGestureTime = 0;
+
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let isRecording = false;
+  let recStartTime = 0;
+  let recInterval = null;
+
+  const motionCanvas = document.createElement("canvas");
+  motionCanvas.width = 96;
+  motionCanvas.height = 60;
+  const motionCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
+
+  function openVisionStudio(autoHand = false) {
+    visionOverlay.classList.add("open");
+    startCamera().then(() => {
+      if (autoHand && !handControlOn) toggleHandControl();
+    });
+  }
+
+  function closeVisionStudio() {
+    if (isRecording) stopVideoRecording();
+    stopCamera();
+    visionOverlay.classList.remove("open");
+  }
+
+  visionBtn.onclick = () => openVisionStudio(false);
+  visionDeckBtn.onclick = () => {
+    controlDeck.classList.remove("open");
+    deckBtn.classList.remove("active");
+    openVisionStudio(false);
+  };
+  closeVisionBtn.onclick = closeVisionStudio;
+
+  function stopCamera() {
+    if (visionRaf) { cancelAnimationFrame(visionRaf); visionRaf = null; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    prevFrameData = null;
+    visionHudStatus.textContent = "📷 CAMERA OFF";
+  }
+
+  async function startCamera() {
+    stopCamera();
+    visionHudStatus.textContent = "📷 STARTING CAMERA…";
+    try {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+      } catch (audioErr) {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: camFacing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+      }
+      camVideo.srcObject = camStream;
+      await camVideo.play();
+      camCanvas.width = camVideo.videoWidth || 640;
+      camCanvas.height = camVideo.videoHeight || 400;
+      visionHudStatus.textContent = `📷 LIVE (${camFacing === "user" ? "FRONT" : "BACK"})`;
+      renderCameraLoop();
+    } catch (e) {
+      visionHudStatus.textContent = "⚠️ CAMERA PERMISSION DENIED";
+      handStatusText.textContent = "⚠️ Allow Camera permission in Chrome (HTTPS / GitHub Pages) to use Camera, Hand Control & Video Creator.";
+    }
+  }
+
+  function triggerGestureAction(zone) {
+    const now = Date.now();
+    if (now - lastGestureTime < 1800) return;
+    lastGestureTime = now;
+    playSciFiSound("clap");
+
+    if (zone === "left") {
+      gzLeft.classList.add("hit");
+      setTimeout(() => gzLeft.classList.remove("hit"), 450);
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyVisuals();
+      saveState();
+      handStatusText.innerHTML = "🖐️ <b>LEFT HAND GESTURE:</b> Switched Dark/Light Theme!";
+    } else if (zone === "center") {
+      gzCenter.classList.add("hit");
+      setTimeout(() => gzCenter.classList.remove("hit"), 450);
+      takeSnapshot();
+      handStatusText.innerHTML = "🖐️ <b>CENTER HAND GESTURE:</b> Captured HUD Photo!";
+    } else if (zone === "right") {
+      gzRight.classList.add("hit");
+      setTimeout(() => gzRight.classList.remove("hit"), 450);
+      state.alertMode = !state.alertMode;
+      applyVisuals();
+      saveState();
+      handStatusText.innerHTML = "🖐️ <b>RIGHT HAND GESTURE:</b> Toggled Red Alert Mode!";
+    }
+  }
+
+  function renderCameraLoop() {
+    if (!camStream) return;
+    const w = camCanvas.width;
+    const h = camCanvas.height;
+
+    camCtx.save();
+    const f = camFilterSel.value;
+    if (f === "cyber") camCtx.filter = "contrast(1.25) saturate(1.5) hue-rotate(175deg)";
+    else if (f === "night") camCtx.filter = "brightness(1.15) contrast(1.3) sepia(1) hue-rotate(70deg) saturate(2.5)";
+    else if (f === "bw") camCtx.filter = "grayscale(1) contrast(1.2)";
+    else camCtx.filter = "none";
+
+    if (camFacing === "user") {
+      camCtx.translate(w, 0);
+      camCtx.scale(-1, 1);
+    }
+    camCtx.drawImage(camVideo, 0, 0, w, h);
+    camCtx.restore();
+
+    camCtx.save();
+    camCtx.font = "bold 18px monospace";
+    camCtx.fillStyle = "rgba(0, 240, 255, 0.9)";
+    const cap = videoCaptionInput.value.trim() || `HARSH AI ${APP_VERSION} · MARK XI HUD`;
+    camCtx.fillText(cap, 16, h - 18);
+    camCtx.restore();
+
+    if (handControlOn) {
+      motionCtx.save();
+      if (camFacing === "user") {
+        motionCtx.translate(96, 0);
+        motionCtx.scale(-1, 1);
+      }
+      motionCtx.drawImage(camVideo, 0, 0, 96, 60);
+      motionCtx.restore();
+
+      const curr = motionCtx.getImageData(0, 0, 96, 60).data;
+      if (prevFrameData) {
+        let leftDiff = 0, centerDiff = 0, rightDiff = 0;
+        for (let y = 0; y < 60; y++) {
+          for (let x = 0; x < 96; x++) {
+            const i = (y * 96 + x) * 4;
+            const d = Math.abs(curr[i] - prevFrameData[i]) +
+                      Math.abs(curr[i + 1] - prevFrameData[i + 1]) +
+                      Math.abs(curr[i + 2] - prevFrameData[i + 2]);
+            if (d > 95) {
+              if (x < 32) leftDiff++;
+              else if (x < 64) centerDiff++;
+              else rightDiff++;
+            }
+          }
+        }
+        const hSens = parseInt(document.getElementById("handSensSlider")?.value || "6", 10);
+        const THRESH = Math.max(60, 310 - (hSens * 24));
+        if (leftDiff > THRESH && leftDiff > centerDiff && leftDiff > rightDiff) triggerGestureAction("left");
+        else if (rightDiff > THRESH && rightDiff > centerDiff && rightDiff > leftDiff) triggerGestureAction("right");
+        else if (centerDiff > THRESH + 40 && centerDiff > leftDiff && centerDiff > rightDiff) triggerGestureAction("center");
+      }
+      prevFrameData = new Uint8ClampedArray(curr);
+    }
+
+    visionRaf = requestAnimationFrame(renderCameraLoop);
+  }
+
+  function toggleHandControl() {
+    handControlOn = !handControlOn;
+    prevFrameData = null;
+    handCtrlBtn.textContent = handControlOn ? "🖐️ Hand Control: ON" : "🖐️ Hand Control: OFF";
+    handCtrlBtn.classList.toggle("active", handControlOn);
+    gestureZones.classList.toggle("show", handControlOn);
+    if (handControlOn && !camStream) startCamera();
+  }
+
+  function takeSnapshot() {
+    if (!camStream) return;
+    const url = camCanvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "HARSH_AI_Photo.png";
+    a.click();
+    playSciFiSound("clap");
+  }
+
+  function startVideoRecording() {
+    if (!camStream) {
+      startCamera().then(() => { if (camStream) startVideoRecording(); });
+      return;
+    }
+    recordedChunks = [];
+    const canvasStream = camCanvas.captureStream(30);
+    const audioTracks = camStream.getAudioTracks();
+    if (audioTracks.length) canvasStream.addTrack(audioTracks[0]);
+
+    const mimeCandidates = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
+    let chosenMime = "";
+    for (const m of mimeCandidates) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) {
+        chosenMime = m;
+        break;
+      }
+    }
+    try {
+      mediaRecorder = chosenMime ? new MediaRecorder(canvasStream, { mimeType: chosenMime }) : new MediaRecorder(canvasStream);
+    } catch (e) {
+      mediaRecorder = new MediaRecorder(canvasStream);
+    }
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: "video/webm" });
+      const url = URL.createObjectURL(blob);
+      videoPreview.src = url;
+      videoPreview.style.display = "block";
+      downloadVideoLink.href = url;
+      downloadVideoLink.style.display = "inline-flex";
+    };
+
+    mediaRecorder.start();
+    isRecording = true;
+    recStartTime = Date.now();
+    recBadge.classList.add("active");
+    recVideoBtn.classList.add("recording");
+    recVideoBtn.textContent = "⏹️ Stop Recording";
+    recInterval = setInterval(() => {
+      const sec = Math.floor((Date.now() - recStartTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+      const ss = String(sec % 60).padStart(2, "0");
+      recTimer.textContent = `${mm}:${ss}`;
+    }, 500);
+  }
+
+  function stopVideoRecording() {
+    if (mediaRecorder && isRecording) mediaRecorder.stop();
+    isRecording = false;
+    clearInterval(recInterval);
+    recBadge.classList.remove("active");
+    recVideoBtn.classList.remove("recording");
+    recVideoBtn.textContent = "⏺️ Start Recording Video";
+  }
+
+  startCamBtn.onclick = startCamera;
+  flipCamBtn.onclick = () => {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    startCamera();
+  };
+  const handSensSlider = document.getElementById("handSensSlider");
+  const handSensVal = document.getElementById("handSensVal");
+  if (handSensSlider && handSensVal) {
+    handSensSlider.oninput = () => { handSensVal.textContent = handSensSlider.value; };
+  }
+  handCtrlBtn.onclick = toggleHandControl;
+  snapBtn.onclick = takeSnapshot;
+  recVideoBtn.onclick = () => isRecording ? stopVideoRecording() : startVideoRecording();
+
+  // Boot Sequence
+  if (state.history.length > 0 && state.userName) {
+    state.history.forEach((m) => renderMessage(m.payload, m.who, m.time, false));
+    setDefaultChips();
+  } else if (state.userName) {
+    if (state.isBoss) {
+      renderBot({ text: `⚡ Welcome back, Boss (${state.userName})! 👑 HARSH AI ${APP_VERSION} online with your Best Friends Squad loaded.` }, false);
+    } else if (state.isBestFriend) {
+      renderBot({ text: `🤝 Welcome back, ${state.userName}! All HARSH AI ${APP_VERSION} systems are ready for you.` }, false);
+    } else {
+      renderBot({ text: `👋 Welcome back, ${state.userName}! Ask me anything.` }, false);
+    }
+    setDefaultChips();
+  } else {
+    renderBot({
+      text: `⚡ Welcome to HARSH AI ${APP_VERSION} (J.A.R.V.I.S. HUD)!\nCreated by Harshit.\n\nFirst, what is your name?`
+    }, false);
+  }
+
+  updateHeaderStatus();
+  input.focus();
+})();
+</script></body></html>
